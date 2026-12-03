@@ -415,7 +415,7 @@ function blocoMetas() {
     ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões · <i class="tot">${compacto(videos.reduce((a, v) => a + (v.impressoes || 0), 0))} impressões e ${compacto(videos.reduce((a, v) => a + (v.trueviews || 0), 0))} TrueViews nos vídeos</i></span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
     ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões · <i class="tot">${compacto(tiktok.t.impressoes)} impressões e ${compacto(tiktok.t.views2s)} views de 2 s no total</i></span></p>
-    <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}</div>` : ''}
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}<article class="esq-card bio-regmini"><span class="esq-rot">impressões por região</span>${(() => { const mx = Math.max(...tiktok.regioes.map(x => x.impressoes || 0), 1); return tiktok.regioes.slice().sort((x, y) => y.impressoes - x.impressoes).map(x => `<div class="lh"><span>${esc(x.r)}</span><span class="tr"><i style="width:${(x.impressoes / mx * 100).toFixed(1)}%"></i></span><b>${compacto(x.impressoes)}</b></div>`).join(''); })()}</article></div>` : ''}
   </div>
 </section>`);
 })();
