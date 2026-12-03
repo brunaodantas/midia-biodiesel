@@ -368,6 +368,11 @@
 .bio-lista-ads .esq-ad .mid.contain img{object-fit:contain}
 
 /* ---------- PDF A4: cada seção começa em página nova, títulos colados ao conteúdo ---------- */
+/* ---------- miniaturas verticais: tamanho fixo 9:16, sem esticar nem cortar a peça ---------- */
+.bio-lista-ads .esq-ad .mid:not(.largo){width:98px;min-height:0;height:174px;aspect-ratio:9/16;align-self:center;margin:18px 0 18px 20px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(23,22,26,.12)}
+.bio-lista-ads .esq-ad .mid:not(.largo) img{object-fit:cover;object-position:center top}
+@media (max-width:820px){.bio-lista-ads .esq-ad .mid:not(.largo){width:84px;height:150px;margin:14px 0 14px 14px}}
+
 @media print{
   @page{size:A4;margin:0}
   html,body{background:var(--papel)}
