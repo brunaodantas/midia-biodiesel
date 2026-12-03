@@ -448,13 +448,13 @@ function blocoMetas() {
     ${cab(n(), 'diagnóstico e próximos passos', 'O que a semana mostra e o que vem <span class="px">a seguir</span>', '')}
     <div class="esq-grid g-12-1" style="gap:48px;align-items:start">
       <div data-rev>
-        <p class="esq-rot" style="margin-bottom:22px">pontos fortes</p>
+        <h3 class="bio-subtit">Pontos fortes</h3>
         <ul class="esq-lista">${F.map(x => `<li><span>${x}</span></li>`).join('')}</ul>
       </div>
       <div class="esq-grid" data-rev-filhos>${cards.join('')}</div>
     </div>
     <div data-rev style="margin-top:56px">
-      <p class="esq-rot" style="margin-bottom:22px">próximos passos da agência</p>
+      <h3 class="bio-subtit">Próximos passos da agência</h3>
       <ul class="esq-lista bio-passos">${A.map(x => `<li><span>${x}</span></li>`).join('')}</ul>
     </div>
   </div>

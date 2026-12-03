@@ -313,3 +313,7 @@
 /* próximos passos em duas colunas, sem corte */
 .bio-diag .bio-passos{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;align-items:start}
 @media (max-width:820px){.bio-diag .bio-passos{grid-template-columns:1fr}}
+
+/* subtítulos do diagnóstico: maiores, com linha embaixo */
+.bio-diag .bio-subtit{font-family:var(--sans);font-weight:500;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.035em;color:var(--papel);margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid rgba(236,234,227,.2);position:relative}
+.bio-diag .bio-subtit::after{content:"";position:absolute;left:0;bottom:-1px;width:72px;height:2px;background:var(--grad-h)}
