@@ -205,7 +205,7 @@ const metas = (() => {
     decorrido: Math.max(0, Math.min(dias(METAS.inicio, METAS.fim) + 1, dias(METAS.inicio, dataAte) + 1)), total: dias(METAS.inicio, METAS.fim) + 1 };
 })();
 const metasNoRitmo = k => metas ? metas.lista.filter(x => x.plat === k) : [];
-const ST = { batida: 'meta batida', ritmo: 'no ritmo', abaixo: 'em andamento', parada: 'sem entrega', inicia: 'início programado' };
+const ST = { batida: 'no ritmo', ritmo: 'no ritmo', abaixo: 'em andamento', parada: 'sem entrega', inicia: 'início programado' };
 
 /* ==========================================================================
    PEÇAS DE HTML
@@ -238,11 +238,11 @@ $('#capa-bigs').innerHTML = [
   `<div class="esq-big"><span class="v">${compacto(T.impressoes)}</span><span class="r">impressões totais</span></div>`,
   `<div class="esq-big"><span class="v">${compacto(T.views)}</span><span class="r">visualizações</span></div>`,
   `<div class="esq-big"><span class="v" ${cntInt(T.cliques)}>${int(T.cliques)}</span><span class="r">cliques</span></div>`,
-  metas ? `<div class="esq-big"><span class="v">${metas.batidas + metas.ritmo}<small> de ${metas.ativas}</small></span><span class="r">metas no ritmo ou batidas</span></div>`
+  metas ? `<div class="esq-big"><span class="v">${metas.batidas + metas.ritmo}<small> de ${metas.ativas}</small></span><span class="r">metas no ritmo</span></div>`
     : `<div class="esq-big"><span class="v" ${cntInt(T.seguidores)}>${int(T.seguidores)}</span><span class="r">novos seguidores</span></div>`
 ].join('');
 $('#rodape-periodo').textContent = `biodiesel · patrimônio do brasil · ${W.acumulado ? 'acumulado' : 'semana'} ${periodoTxt}`;
-document.title = `Semana ${W.acumulado ? 'acumulada' : W.rotulo} · Biodiesel, Patrimônio do Brasil · Esquina`;
+document.title = `Biodiesel Mídia - Semana ${W.acumulado ? 'acumulada' : W.rotulo}`;
 
 /* ---------- HUB ---------- */
 const ultima = semanas[semanas.length - 1];
@@ -268,18 +268,18 @@ function blocoMetas() {
   const linha = x => {
     const cls = x.st === 'inicia' ? 'parada' : x.st;
     const vl = x.st === 'inicia' ? `<b>início ${data(x.inicioProg)}</b><span>meta de ${compacto(x.meta)}</span>`
-      : x.p >= 150 ? `<b>meta batida</b><span>meta de ${compacto(x.meta)}</span>`
-      : x.p >= 100 ? `<b>meta batida</b><span>${compacto(x.v)} / ${compacto(x.meta)}</span>`
+      : x.p >= 100 ? `<b>no ritmo</b><span>meta de ${compacto(x.meta)}</span>`
+      : x.p >= 100 ? `<b>no ritmo</b><span>meta de ${compacto(x.meta)}</span>`
       : `<b>${pct(x.p, 1)}</b><span>${compacto(x.v)} / ${compacto(x.meta)}</span>`;
     return `
     <div class="bio-bl ${cls}">
       <div class="nm"><b>${esc(x.produtoNome)}</b><span>${esc(x.canalNome)} · ${esc(x.compra)} · ${esc(x.rot)}</span></div>
-      <div class="tr"><span class="f" style="--p:${Math.min(100, x.p || 0).toFixed(1)}%"></span>${x.st === 'inicia' ? '' : `<span class="rt" style="--r:${x.ritmo.toFixed(1)}%"></span>`}</div>
+      <div class="tr"><span class="f" style="--p:${(x.st === 'ritmo' || x.st === 'batida' ? Math.min(x.p, x.ritmo) : Math.min(100, x.p || 0)).toFixed(1)}%"></span>${x.st === 'inicia' ? '' : `<span class="rt" style="--r:${x.ritmo.toFixed(1)}%"></span>`}</div>
       <div class="vl">${vl}</div>
     </div>`;
   };
   return `
-    <p class="bio-sub esq-mt" data-rev>Metas do ciclo <span class="esq-rot">dia ${M.decorrido} de ${M.total} · a barra é o entregue, o traço é onde a campanha deveria estar hoje</span></p>
+    <p class="bio-sub esq-mt" data-rev>Metas do ciclo <span class="esq-rot">dia ${M.decorrido} de ${M.total} · a barra é o andamento e o traço é onde a campanha deveria estar hoje</span></p>
     <div class="bio-ciclo" data-rev>
       <div class="lin"><span>${dataAno(M.inicio)} · início</span><span>fim · ${dataAno(M.fim)}</span></div>
       <div class="barra" style="--n:${M.total}"><span class="f" style="--p:${cicloP.toFixed(1)}%"></span><span class="hoje" style="--p:${cicloP.toFixed(1)}%"><i></i><em>dados até ${data(M.dataAte)} · ${pct(cicloP, 0)} do ciclo</em></span></div>
@@ -289,16 +289,28 @@ function blocoMetas() {
 }
 (() => {
   const lead = `<b>${compacto(T.impressoes)} impressões</b> e ${compacto(T.views)} visualizações em ${plats.length} plataformas, nas cinco regiões do país.${metas ? ` As metas do ciclo ${esc(metas.ciclo)} fecham em ${dataAno(metas.fim)}.` : ''}`;
-  const cards = plats.map(p => `
+  /* barra do card = andamento frente ao ritmo esperado das metas da plataforma (nunca passa de 100%) */
+  const ritmoPlat = k => {
+    const L = metas ? metas.lista.filter(x => x.plat === k && x.st !== 'inicia') : [];
+    const esp = L.reduce((a, x) => a + x.meta * x.ritmo / 100, 0);
+    if (!L.length || !esp) return null;
+    return Math.min(100, L.reduce((a, x) => a + Math.min(x.v, x.meta * x.ritmo / 100), 0) / esp * 100);
+  };
+  const cards = plats.map(p => {
+    const rp = ritmoPlat(p.k);
+    const barP = rp == null ? (p.shImp || 0) : rp;
+    const txt = rp == null ? `${pct(p.shImp, 0)} das impressões` : rp >= 99.5 ? 'no ritmo das metas' : `${pct(rp, 0)} do ritmo esperado`;
+    return `
     <article class="esq-card bio-plat">
-      <div class="topo"><div class="esq-tags">${tagPlat(p.k)}</div><span class="sh">${pct(p.shImp, 0)} das impressões</span></div>
+      <div class="topo"><div class="esq-tags">${tagPlat(p.k)}</div><span class="sh">${txt}</span></div>
       <div class="inv">${compacto(p.impressoes)}<small> impressões</small></div>
-      <div class="esq-rastro" data-p="${(p.shImp || 0).toFixed(1)}%"><span class="f"></span></div>
+      <div class="esq-rastro" data-p="${barP.toFixed(1)}%"><span class="f"></span></div>
       <div class="bio-mini">
         ${miniDado(p.viewsNome, compacto(p.views))}
         ${miniDado('cliques', int(p.cliques))}
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
   S.push(`
 <section class="esq-sec" id="resumo">
   <div class="esq-wrap">
@@ -364,7 +376,7 @@ function blocoMetas() {
   const achaLink = (mapa, nome) => { const k = Object.keys(mapa || {}).find(x => norm(x) === norm(nome)); return k ? mapa[k] : null; };
   const adCard = (a, i) => `<article class="esq-ad">
       <div class="mid vert">${a.thumb ? `<img src="${esc(a.thumb)}" alt="${esc(a.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><span>reels</span><b>${esc(frase(a.nome))}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
-      <div class="cp"><span class="fmt">instagram · ${esc((a.formato || 'reels').toLowerCase())}</span><h4>${esc(frase(a.nome))}</h4>
+      <div class="cp"><span class="fmt">instagram · ${esc((a.formato || 'reels').toLowerCase())}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(frase(a.nome))}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(a.impressoes))}
           ${miniDado('thruplays', compacto(a.thruplays))}
@@ -377,7 +389,7 @@ function blocoMetas() {
     const yt = v.id ? `https://www.youtube.com/watch?v=${v.id}` : v.url;
     return `<article class="esq-ad">
       <div class="mid largo">${v.thumb ? `<img src="${esc(v.thumb)}" alt="${esc(v.titulo)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(v.titulo)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
-      <div class="cp"><span class="fmt">youtube${v.duracao ? ' · ' + esc(v.duracao) : ''}</span><h4>${esc(v.titulo)}</h4>
+      <div class="cp"><span class="fmt">youtube${v.duracao ? ' · ' + esc(v.duracao) : ''}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(v.titulo)}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(v.impressoes))}
           ${miniDado('trueviews', compacto(v.trueviews))}
@@ -399,11 +411,11 @@ function blocoMetas() {
   <div class="esq-wrap">
     ${cab(n(), 'criativos · clique em ver o post', 'Os conteúdos <span class="px">no ar</span>', 'Os vídeos veiculados na semana em cada plataforma. O botão abre o post original na rede.')}
     ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões</span></p>
-    <div class="esq-grid g4" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
     ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões</span></p>
-    <div class="esq-grid g4" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
     ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões</span></p>
-    <div class="esq-grid g4" data-rev-filhos>${peca}</div>` : ''}
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}</div>` : ''}
   </div>
 </section>`);
 })();
@@ -422,13 +434,13 @@ function blocoMetas() {
   if (google) F.push(`No Google e no YouTube, a semana somou <b>${compacto(google.t.impressoes)} impressões</b> e <b>${compacto(google.t.trueviews)} TrueViews</b>.`);
   if (tiktok) F.push(`O TikTok iniciou a entrega de visualização de vídeo nas cinco regiões, com <b>${compacto(tiktok.t.views2s)} views de 2 segundos</b>.`);
   const A = [];
-  A.push(`<b>Novos conteúdos.</b> Estão chegando novos vídeos para o Meta. A agência vai subir esse material também no YouTube e no TikTok, ampliando o repertório de criativos nas três plataformas.`);
+  A.push(`<b>Novos conteúdos.</b> Estamos aguardando os novos vídeos para acelerar a entrega das metas que ainda não estão no ritmo. A agência vai subir esse material no Meta, no YouTube e no TikTok, ampliando o repertório de criativos nas três plataformas.`);
   const ini = metas && metas.lista.find(x => x.st === 'inicia');
   if (ini) A.push(`<b>Reconhecimento no Meta.</b> A campanha de impressões (CPM) entra no ar em ${data(ini.inicioProg)}, seguindo o planejamento do ciclo.`);
   A.push(`<b>Entrega por região.</b> A agência acompanha a entrega diariamente e ajusta verba e distribuição entre as campanhas para fechar as metas até ${metas ? dataAno(metas.fim) : '23/12/2026'}.`);
   A.push(`<b>Rodízio de criativos.</b> Os conteúdos com melhor resposta de cada plataforma ganham mais espaço na veiculação, e os novos entram em teste conforme forem publicados.`);
   const cards = [];
-  if (metas) cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">metas no ritmo</span><span class="m">${metas.batidas + metas.ritmo} de ${metas.ativas}</span><p class="esq-p">metas ativas do ciclo no ritmo ou batidas, no dia ${metas.decorrido} de ${metas.total}.</p></article>`);
+  if (metas) cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">metas no ritmo</span><span class="m">${metas.batidas + metas.ritmo} de ${metas.ativas}</span><p class="esq-p">metas ativas do ciclo no ritmo, no dia ${metas.decorrido} de ${metas.total}. Estamos aguardando os novos conteúdos para acelerar a entrega das metas que ainda não estão no ritmo.</p></article>`);
   cards.push(`<article class="esq-card"><span class="barra-neon azul"></span><span class="n">presença regional</span><span class="m">5 regiões</span><p class="esq-p">Norte, Nordeste, Centro-Oeste, Sudeste e Sul com entrega nas três plataformas.</p></article>`);
   S.push(`
 <section class="esq-sec esq-escuro grao bio-diag" id="diagnostico">
@@ -438,10 +450,12 @@ function blocoMetas() {
       <div data-rev>
         <p class="esq-rot" style="margin-bottom:22px">pontos fortes</p>
         <ul class="esq-lista">${F.map(x => `<li><span>${x}</span></li>`).join('')}</ul>
-        <p class="esq-rot" style="margin:40px 0 22px">próximos passos da agência</p>
-        <ul class="esq-lista">${A.map(x => `<li><span>${x}</span></li>`).join('')}</ul>
       </div>
       <div class="esq-grid" data-rev-filhos>${cards.join('')}</div>
+    </div>
+    <div data-rev style="margin-top:56px">
+      <p class="esq-rot" style="margin-bottom:22px">próximos passos da agência</p>
+      <ul class="esq-lista bio-passos">${A.map(x => `<li><span>${x}</span></li>`).join('')}</ul>
     </div>
   </div>
 </section>`);

@@ -296,3 +296,20 @@
 /* VER O POST (links dos criativos) */
 .bio-ver{margin-top:14px;display:inline-flex;text-decoration:none;cursor:pointer}
 .bio-ver:hover{filter:brightness(1.1)}
+
+/* miniaturas dos criativos (substitui os cartões grandes) */
+.esq-grid.bio-lista-ads{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.bio-lista-ads .esq-ad{flex-direction:row;align-items:stretch}
+.bio-lista-ads .esq-ad .mid{flex:none;width:84px;aspect-ratio:auto;max-height:none;min-height:112px}
+.bio-lista-ads .esq-ad .mid.largo{width:152px;min-height:0;aspect-ratio:16/9;align-self:flex-start}
+.bio-lista-ads .esq-ad .mid .esq-tag{display:none}
+.bio-lista-ads .esq-ad .cp{padding:14px 16px;gap:8px;min-width:0}
+.bio-lista-ads .esq-ad .cp h4{font-size:15px;line-height:1.25}
+.bio-lista-ads .esq-dados{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));margin:4px -16px -14px}
+.bio-lista-ads .esq-dados div{padding:8px 16px}
+.bio-lista-ads .esq-dados .v{font-size:15px}
+.bio-lista-ads .bio-ver{align-self:flex-start}
+@media (max-width:820px){.esq-grid.bio-lista-ads{grid-template-columns:1fr}}
+/* próximos passos em duas colunas, sem corte */
+.bio-diag .bio-passos{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;align-items:start}
+@media (max-width:820px){.bio-diag .bio-passos{grid-template-columns:1fr}}
