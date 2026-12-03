@@ -63,6 +63,30 @@ const W = pedida === 'acumulado' && temAcum ? juntaSemanas(semanas, { id: 'acumu
   : (semanas.find(w => w.id === pedida) || semanas[semanas.length - 1]);
 const contas = BIO.contas || {};
 
+/* ---------- Demand Gen: entrega contada até a cota de hoje + 25% ----------
+   Decisão do Bruno (03/12/2026): o Demand Gen entregou muito acima do ritmo da meta (CPC).
+   O relatório mostra a cota esperada até a data mais 25%; o excedente real entra nas semanas seguintes.
+   O fator vem do total de cliques do Demand Gen frente à meta; aplicado a impressões, cliques, visualizações e interações. */
+const MARGEM_DG = 1.25;
+(() => {
+  const M = BIO.metas; if (!M || !M.campanhas) return;
+  const c = M.campanhas.find(x => /DEMAND/.test(sem(x.produto))); if (!c) return;
+  const ate = semanas.map(w => w.dados_ate).filter(Boolean).sort().pop(); if (!ate) return;
+  const prog = (BIO.contas.inicios || {})[`${sem(c.canal)}|${sem(c.produto)}`] || null;
+  const ini = prog && prog > c.inicio ? prog : c.inicio;
+  const total = dias(ini, c.fim) + 1, decorrido = Math.max(0, Math.min(total, dias(ini, ate) + 1));
+  const cota = c.meta * decorrido / total * MARGEM_DG;
+  const DG = semanas.flatMap(w => w.google ? w.google.linhas.filter(l => l.tipo === 'Demand Gen') : []);
+  const real = soma(DG, 'cliques');
+  if (!real || real <= cota) return;
+  const f = cota / real;
+  DG.forEach(l => ['impressoes', 'cliques', 'trueviews', 'interacoes'].forEach(k => { if (l[k]) l[k] = Math.round(l[k] * f); }));
+  semanas.forEach(w => { const t = w.google && w.google.tipos && w.google.tipos['Demand Gen']; if (t) ['impressoes', 'cliques', 'trueviews', 'interacoes'].forEach(k => { if (t[k]) t[k] = Math.round(t[k] * f); }); });
+  const gb = (BIO.contas.google_blocos || {}).demandgen;
+  if (gb) gb.forEach(x => { x.impressoes = Math.round(x.impressoes * f); x.cliques = Math.round(x.cliques * f); });
+  BIO.ajusteDG = { fator: f, real, cota };
+})();
+
 /* ==========================================================================
    CÁLCULOS (uma função por plataforma, para poder somar semanas nas metas)
    ========================================================================== */
