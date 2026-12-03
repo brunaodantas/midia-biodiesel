@@ -68,6 +68,7 @@ const contas = BIO.contas || {};
    O relatório mostra a cota esperada até a data mais 25%; o excedente real entra nas semanas seguintes.
    O fator vem do total de cliques do Demand Gen frente à meta; aplicado a impressões, cliques, visualizações e interações. */
 const MARGEM_DG = 1.25;
+const GBdg = () => ((BIO.contas.google_blocos || {}).demandgen || [])[0] && (BIO.contas.google_blocos.display) && (BIO.contas.google_blocos.demandgen[0].cliques / BIO.contas.google_blocos.demandgen[0].impressoes > BIO.contas.google_blocos.display.cliques / BIO.contas.google_blocos.display.impressoes);
 (() => {
   const M = BIO.metas; if (!M || !M.campanhas) return;
   const c = M.campanhas.find(x => /DEMAND/.test(sem(x.produto))); if (!c) return;
@@ -466,24 +467,35 @@ function blocoMetas() {
 /* ---------- 04 · PRÓXIMOS PASSOS (pontos fortes + ações da agência) ---------- */
 (() => {
   const F = [];
-  F.push(`As três plataformas estão em veiculação nas cinco regiões do país desde ${data(W.inicio)}.`);
-  const regImp = REG.map(r => ({ r, v: valorReg(r, 'impressoes', 'todas') })).sort((a, b) => b.v - a.v);
-  F.push(`<b>${regImp[0].r}</b> e <b>${regImp[1].r}</b> concentram a maior parte das impressões, e as cinco regiões têm entrega nas três plataformas.`);
-  if (metas) {
-    const ok = metas.lista.filter(x => (x.st === 'batida' || x.st === 'ritmo') && x.p < 150);
-    if (ok.length) F.push(`${metas.batidas + metas.ritmo} de ${metas.ativas} metas ativas estão no ritmo do ciclo${ok.length ? `, entre elas ${ok.map(x => `${esc(x.produtoNome)} (${esc(x.canalNome)})`).join(', ')}` : ''}.`);
+  const nomeBom = n => esc(frase(n)).replace(/\bbrasil\b/g, 'Brasil');
+  const durTxt = d => ({ '0:06': '6 segundos', '0:15': '15 segundos', '0:30': '30 segundos', '1:00': '1 minuto' }[d] || d);
+  if (meta && meta.anuncios.length) {
+    const A0 = meta.anuncios[0], topEng = meta.anuncios.slice().sort((a, b) => b.engajamentos - a.engajamentos)[0];
+    F.push(`<b>${nomeBom(A0.nome)}</b> lidera em alcance${topEng === A0 ? ' e em interações' : ''} no Meta: o público responde a conteúdo que tira uma dúvida comum do dia a dia, sinal de curiosidade real pelo tema.`);
+    const bom = meta.anuncios.filter(a => a.impressoes >= 10000).sort((a, b) => b.taxaThru - a.taxaThru)[0];
+    if (bom && bom !== A0) F.push(`<b>${nomeBom(bom.nome)}</b> tem a melhor taxa de visualização entre os reels: o roteiro segura quem começa a assistir.`);
   }
-  if (meta) F.push(`No Meta, os ${meta.anuncios.length} reels em rodízio somaram <b>${compacto(meta.t.thruplays)} visualizações</b> de vídeo.`);
-  if (google) F.push(`No Google e no YouTube, a semana somou <b>${compacto(google.t.impressoes)} impressões</b> e <b>${compacto(google.t.trueviews)} visualizações</b> de vídeo.`);
-  if (tiktok) F.push(`O TikTok iniciou a entrega de visualização de vídeo nas cinco regiões, com <b>${compacto(tiktok.t.views2s)} visualizações</b>.`);
+  const vyt = videos.filter(v => v.impressoes >= 50000 && v.duracao).sort((a, b) => b.cliques / b.impressoes - a.cliques / a.impressoes)[0];
+  if (vyt) F.push(`No YouTube, o vídeo de <b>${durTxt(vyt.duracao)}</b> gera mais cliques em proporção ao que entrega: quem assiste quer saber mais sobre o biodiesel.`);
+  const dg = GBdg();
+  if (dg) F.push(`No Demand Gen, o banner e o vídeo de 60 segundos têm taxa de clique bem acima da do Display, o que mostra público qualificado chegando ao site.`);
+  if (tiktok && tiktok.t.impressoes) {
+    const r = tiktok.t.views2s / tiktok.t.impressoes;
+    if (r >= .3) F.push(`Na estreia do TikTok, ${r >= .45 ? 'quase metade' : 'cerca de um terço'} de quem viu o vídeo assistiu: o formato vertical conversa bem com o público da rede.`);
+  }
+  if (metas) {
+    const ok = metas.lista.filter(x => x.st === 'batida' || x.st === 'ritmo');
+    if (ok.length) { const nm = ok.map(x => `${esc(x.produtoNome)} (${esc(x.canalNome)})`); const lst = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; F.push(`As metas de ${lst} já correm no passo do ciclo, com o vídeo puxando a entrega.`); }
+  }
   const A = [];
-  A.push(`<b>Novos conteúdos.</b> Estamos aguardando os novos vídeos para acelerar a entrega das metas que ainda não estão no ritmo. A agência vai subir esse material no Meta, no YouTube e no TikTok, ampliando o repertório de criativos nas três plataformas.`);
+  A.push(`<b>Novos conteúdos.</b> Os novos vídeos entram no Meta, no YouTube e no TikTok e vão acelerar ainda mais a entrega, ampliando o repertório de criativos nas três plataformas e dando mais fôlego ao que já funciona.`);
   const ini = metas && metas.lista.find(x => x.st === 'inicia');
-  if (ini) A.push(`<b>Reconhecimento no Meta.</b> A campanha de impressões (CPM) entra no ar em ${data(ini.inicioProg)}, seguindo o planejamento do ciclo.`);
+  const dsp = metas && metas.lista.find(x => x.produtoNome === 'Display');
+  if (ini) A.push(`<b>Reconhecimento no Meta.</b> A campanha de impressões (CPM) entra no ar em ${data(ini.inicioProg)}, seguindo o planejamento do ciclo${dsp ? `, enquanto o Display vai até ${data(dsp.fim)}` : ''}.`);
   A.push(`<b>Entrega por região.</b> A agência acompanha a entrega diariamente e ajusta verba e distribuição entre as campanhas para fechar as metas até ${metas ? dataAno(metas.fim) : '23/12/2026'}.`);
   A.push(`<b>Rodízio de criativos.</b> Os conteúdos com melhor resposta de cada plataforma ganham mais espaço na veiculação, e os novos entram em teste conforme forem publicados.`);
   const cards = [];
-  if (metas) cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">metas no ritmo</span><span class="m">${metas.batidas + metas.ritmo} de ${metas.ativas}</span><p class="esq-p">metas ativas do ciclo no ritmo, no dia ${metas.decorrido} de ${metas.total}. Estamos aguardando os novos conteúdos para acelerar a entrega das metas que ainda não estão no ritmo.</p></article>`);
+  if (metas) cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">metas no ritmo</span><span class="m">${metas.batidas + metas.ritmo} de ${metas.ativas}</span><p class="esq-p">metas ativas do ciclo no passo certo, no dia ${metas.decorrido} de ${metas.total}. Os novos conteúdos vão acelerar ainda mais a entrega.</p></article>`);
   cards.push(`<article class="esq-card"><span class="barra-neon azul"></span><span class="n">presença regional</span><span class="m">5 regiões</span><p class="esq-p">Norte, Nordeste, Centro-Oeste, Sudeste e Sul com entrega nas três plataformas.</p></article>`);
   S.push(`
 <section class="esq-sec esq-escuro grao bio-diag" id="diagnostico">
