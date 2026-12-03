@@ -126,7 +126,7 @@ function calcTiktok(w) {
 }
 
 const meta = calcMeta(W), google = calcGoogle(W), tiktok = calcTiktok(W);
-const videos = W.youtube ? W.youtube.videos.slice().sort((a, b) => b.impressoes - a.impressoes) : [];
+const videos = W.youtube ? W.youtube.videos.slice().sort((a, b) => (b.trueviews - a.trueviews) || (b.impressoes - a.impressoes)) : [];
 
 /* ---------- consolidado ---------- */
 const plats = [];
@@ -429,7 +429,7 @@ function blocoMetas() {
     ${cab(n(), 'criativos · clique em ver o post', 'Os conteúdos <span class="px">no ar</span>', 'Os vídeos veiculados na semana em cada plataforma. O botão abre o post original na rede.')}
     ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
-    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões</span></p>
+    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por visualizações</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
     ${blocoDisplay}
     ${blocoDG}
