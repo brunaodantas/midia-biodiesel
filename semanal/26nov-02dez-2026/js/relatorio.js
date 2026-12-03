@@ -130,9 +130,9 @@ const videos = W.youtube ? W.youtube.videos.slice().sort((a, b) => b.impressoes 
 
 /* ---------- consolidado ---------- */
 const plats = [];
-if (meta) plats.push({ k: 'meta', nome: PLAT.meta, impressoes: meta.t.impressoes, cliques: meta.t.cliques, views: meta.t.thruplays, viewsNome: 'ThruPlays', segs: meta.t.seguidores });
-if (google) plats.push({ k: 'google', nome: PLAT.google, impressoes: google.t.impressoes, cliques: google.t.cliques, views: google.t.trueviews, viewsNome: 'TrueViews', segs: 0 });
-if (tiktok) plats.push({ k: 'tiktok', nome: PLAT.tiktok, impressoes: tiktok.t.impressoes, cliques: tiktok.t.cliques, views: tiktok.t.views2s, viewsNome: 'views de 2 s', segs: tiktok.t.seguidores });
+if (meta) plats.push({ k: 'meta', nome: PLAT.meta, impressoes: meta.t.impressoes, cliques: meta.t.cliques, views: meta.t.thruplays, viewsNome: 'visualizações', segs: meta.t.seguidores });
+if (google) plats.push({ k: 'google', nome: PLAT.google, impressoes: google.t.impressoes, cliques: google.t.cliques, views: google.t.trueviews, viewsNome: 'visualizações', segs: 0 });
+if (tiktok) plats.push({ k: 'tiktok', nome: PLAT.tiktok, impressoes: tiktok.t.impressoes, cliques: tiktok.t.cliques, views: tiktok.t.views2s, viewsNome: 'visualizações', segs: tiktok.t.seguidores });
 const T = { impressoes: soma(plats, 'impressoes'), cliques: soma(plats, 'cliques'), views: soma(plats, 'views'), seguidores: soma(plats, 'segs'),
   interMeta: meta ? meta.t.engajamentos : 0, interGoogle: google ? google.t.interacoes : 0,
   interTiktok: tiktok ? tiktok.t.curtidas + tiktok.t.comentarios + tiktok.t.compartilhamentos + tiktok.t.seguidores + tiktok.t.visitas_perfil : 0 };
@@ -164,19 +164,19 @@ function entregueEm(c, w) {
     const obj = /VISUALIZ/.test(prod) ? 'Visualizações' : /ENGAJ/.test(prod) ? 'Engajamento' : /CLIQUE|TRAFEG/.test(prod) ? 'Tráfego' : /IMPRESS|ALCANCE|RECONHEC/.test(prod) ? 'Alcance' : null;
     const o = m.objs.find(x => x.nome === obj) || {};
     const v = compra === 'CPV' ? o.thruplays : compra === 'CPE' ? o.engajamentos : compra === 'CPC' ? o.cliques : o.impressoes;
-    return { v: v || 0, rot: compra === 'CPV' ? 'thruplays' : compra === 'CPC' ? 'cliques no link' : NOME_COMPRA[compra], plat: 'meta', fonte: obj };
+    return { v: v || 0, rot: compra === 'CPV' ? 'visualizações' : compra === 'CPC' ? 'cliques no link' : NOME_COMPRA[compra], plat: 'meta', fonte: obj };
   }
   if (/YOUTUBE|GOOGLE/.test(canal)) {
     const g = calcGoogle(w); if (!g) return { v: 0, rot: NOME_COMPRA[compra] };
     const tipo = /CONTEXTUAL|IN-STREAM C/.test(prod) ? 'YouTube In-Stream' : /NAO-PULAVEL|NAO PULAVEL/.test(prod) ? 'YouTube Não-Pulável' : /BUMPER/.test(prod) ? 'YouTube Bumper' : /DISPLAY/.test(prod) ? 'Display' : /DEMAND/.test(prod) ? 'Demand Gen' : null;
     const x = g.tipos.find(y => y.nome === tipo) || {};
     const v = compra === 'CPV' ? x.trueviews : compra === 'CPC' ? x.cliques : compra === 'CPE' ? x.interacoes : x.impressoes;
-    return { v: v || 0, rot: compra === 'CPV' ? 'trueviews' : NOME_COMPRA[compra], plat: 'google', fonte: tipo };
+    return { v: v || 0, rot: compra === 'CPV' ? 'visualizações' : NOME_COMPRA[compra], plat: 'google', fonte: tipo };
   }
   if (/TIK/.test(canal)) {
     const k = calcTiktok(w); if (!k) return { v: 0, rot: NOME_COMPRA[compra] };
     const v = compra === 'CPV' ? k.t.views2s : compra === 'CPC' ? k.t.cliques : compra === 'CPE' ? k.t.curtidas + k.t.comentarios + k.t.compartilhamentos : k.t.impressoes;
-    return { v: v || 0, rot: compra === 'CPV' ? 'views de 2 s' : NOME_COMPRA[compra], plat: 'tiktok' };
+    return { v: v || 0, rot: compra === 'CPV' ? 'visualizações' : NOME_COMPRA[compra], plat: 'tiktok' };
   }
   return { v: 0, rot: NOME_COMPRA[compra] || '' };
 }
@@ -285,7 +285,7 @@ function blocoMetas() {
       <div class="barra" style="--n:${M.total}"><span class="f" style="--p:${cicloP.toFixed(1)}%"></span><span class="hoje" style="--p:${cicloP.toFixed(1)}%"><i></i><em>dados até ${data(M.dataAte)} · ${pct(cicloP, 0)} do ciclo</em></span></div>
     </div>
     <div class="bio-bullet" data-rev>${lista.map(linha).join('')}</div>
-    <p class="bio-fonte" data-rev>Cada meta vale para a campanha inteira, somando as cinco regiões. CPM conta impressões, CPV conta visualizações (ThruPlay no Meta, TrueView no YouTube e views de 2 segundos no TikTok), CPE conta engajamentos e CPC conta cliques no link. Ajustes de campanha e verba ao longo do ciclo servem para fechar todas as metas até ${dataAno(M.fim)}.</p>`;
+    <p class="bio-fonte" data-rev>Cada meta vale para a campanha inteira, somando as cinco regiões. CPM conta impressões, CPV conta visualizações de vídeo, CPE conta engajamentos e CPC conta cliques no link. Ajustes de campanha e verba ao longo do ciclo servem para fechar todas as metas até ${dataAno(M.fim)}.</p>`;
 }
 (() => {
   const lead = `<b>${compacto(T.impressoes)} impressões</b> e ${compacto(T.views)} visualizações em ${plats.length} plataformas, nas cinco regiões do país.${metas ? ` As metas do ciclo ${esc(metas.ciclo)} fecham em ${dataAno(metas.fim)}.` : ''}`;
@@ -317,7 +317,7 @@ function blocoMetas() {
     ${cab(n(), `resumo · ${data(W.inicio)} a ${dataAno(W.fim)}`, 'A semana nas <span class="px">três plataformas</span>', lead)}
     <div class="esq-kpis k3" data-rev>
       ${kpi('impressões', compacto(T.impressoes), plats.map(p => `${p.nome.split(' ')[0]} ${pct(p.shImp, 0)}`).join(' · '), true)}
-      ${kpi('visualizações', compacto(T.views), plats.map(p => p.viewsNome).join(' + '), true)}
+      ${kpi('visualizações', compacto(T.views), plats.map(p => `${p.nome.split(' ')[0]} ${compacto(p.views)}`).join(' · '), true)}
       ${kpi('cliques', int(T.cliques), `CTR médio ${pct(T.ctr, 2)}`, false, cntInt(T.cliques))}
     </div>
     <div class="esq-grid g3 esq-mt-s" data-rev-filhos>${cards}</div>
@@ -379,8 +379,8 @@ function blocoMetas() {
       <div class="cp"><span class="fmt">instagram · ${esc((a.formato || 'reels').toLowerCase())}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(frase(a.nome))}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(a.impressoes))}
-          ${miniDado('thruplays', compacto(a.thruplays))}
-          ${miniDado('taxa de thruplay', pct(a.taxaThru, 2))}
+          ${miniDado('visualizações', compacto(a.thruplays))}
+          ${miniDado('taxa de visualização', pct(a.taxaThru, 2))}
           ${miniDado('engajamentos', compacto(a.engajamentos))}
           ${miniDado('cliques', int(a.cliques))}
         </div>
@@ -392,7 +392,7 @@ function blocoMetas() {
       <div class="cp"><span class="fmt">youtube${v.duracao ? ' · ' + esc(v.duracao) : ''}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(v.titulo)}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(v.impressoes))}
-          ${miniDado('trueviews', compacto(v.trueviews))}
+          ${miniDado('visualizações', compacto(v.trueviews))}
           ${miniDado('cliques', int(v.cliques))}
         </div>
         ${tagVer(yt)}</div></article>`;
@@ -402,19 +402,38 @@ function blocoMetas() {
       <div class="cp"><span class="fmt">tiktok · vídeo vertical${ct.duracao ? ' · ' + esc(ct.duracao) : ''}</span><h4>${esc(ct.criativo || 'Criativo')}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(tiktok.t.impressoes))}
-          ${miniDado('views de 2 s', compacto(tiktok.t.views2s))}
+          ${miniDado('visualizações', compacto(tiktok.t.views2s))}
           ${miniDado('cliques', int(tiktok.t.cliques))}
         </div>
         ${tagVer(LINKS.tiktok)}</div></article>` : '';
+  /* Display e Demand Gen (Google Ads): formatos que mais entregaram, sem post público */
+  const GB = contas.google_blocos || null;
+  const ctrG = (c, i) => pct(div(c * 100, i), 2);
+  const blocoDisplay = GB && GB.display ? (() => {
+    const d = GB.display, mx = Math.max(...d.formatos.map(f => f[1]), 1);
+    return `<p class="bio-sub esq-mt" data-rev>Display <span class="esq-rot">banners · formatos que mais entregaram</span></p>
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>
+      <article class="esq-ad"><div class="mid largo contain"><img src="${esc(d.img)}" alt="${esc(d.imgNome)}" loading="lazy"></div>
+        <div class="cp"><span class="fmt">google display · exemplo ${esc(d.imgNome)}</span><h4>Banners e anúncios responsivos</h4>
+          <div class="esq-dados">${miniDado('impressões', compacto(d.impressoes))}${miniDado('cliques', int(d.cliques))}${miniDado('taxa de clique', ctrG(d.cliques, d.impressoes))}</div></div></article>
+      <article class="esq-card bio-regmini"><span class="esq-rot">impressões por formato</span>${d.formatos.map(f => `<div class="lh"><span>${esc(f[0])}</span><span class="tr"><i style="width:${(f[1] / mx * 100).toFixed(1)}%"></i></span><b>${compacto(f[1])}</b></div>`).join('')}</article>
+    </div>`;
+  })() : '';
+  const blocoDG = GB && GB.demandgen ? `<p class="bio-sub esq-mt" data-rev>Demand Gen <span class="esq-rot">formatos que mais entregaram</span></p>
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${GB.demandgen.map(x => `<article class="esq-ad"><div class="mid largo"><img src="${esc(x.img)}" alt="${esc(x.nome)}" loading="lazy"></div>
+        <div class="cp"><span class="fmt">google demand gen · ${esc(x.tipo)}</span><h4>${esc(x.nome)}</h4>
+          <div class="esq-dados">${miniDado('impressões', compacto(x.impressoes))}${miniDado('cliques', int(x.cliques))}${miniDado('taxa de clique', ctrG(x.cliques, x.impressoes))}</div></div></article>`).join('')}</div>` : '';
   S.push(`
 <section class="esq-sec esq-papel" id="criativos">
   <div class="esq-wrap">
     ${cab(n(), 'criativos · clique em ver o post', 'Os conteúdos <span class="px">no ar</span>', 'Os vídeos veiculados na semana em cada plataforma. O botão abre o post original na rede.')}
-    ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões · <i class="tot">${compacto(meta.t.impressoes)} impressões e ${compacto(meta.t.thruplays)} ThruPlays no total</i></span></p>
+    ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
-    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões · <i class="tot">${compacto(videos.reduce((a, v) => a + (v.impressoes || 0), 0))} impressões e ${compacto(videos.reduce((a, v) => a + (v.trueviews || 0), 0))} TrueViews nos vídeos</i></span></p>
+    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
-    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões · <i class="tot">${compacto(tiktok.t.impressoes)} impressões e ${compacto(tiktok.t.views2s)} views de 2 s no total</i></span></p>
+    ${blocoDisplay}
+    ${blocoDG}
+    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}<article class="esq-card bio-regmini"><span class="esq-rot">impressões por região</span>${(() => { const mx = Math.max(...tiktok.regioes.map(x => x.impressoes || 0), 1); return tiktok.regioes.slice().sort((x, y) => y.impressoes - x.impressoes).map(x => `<div class="lh"><span>${esc(x.r)}</span><span class="tr"><i style="width:${(x.impressoes / mx * 100).toFixed(1)}%"></i></span><b>${compacto(x.impressoes)}</b></div>`).join(''); })()}</article></div>` : ''}
   </div>
 </section>`);
@@ -430,9 +449,9 @@ function blocoMetas() {
     const ok = metas.lista.filter(x => (x.st === 'batida' || x.st === 'ritmo') && x.p < 150);
     if (ok.length) F.push(`${metas.batidas + metas.ritmo} de ${metas.ativas} metas ativas estão no ritmo do ciclo${ok.length ? `, entre elas ${ok.map(x => `${esc(x.produtoNome)} (${esc(x.canalNome)})`).join(', ')}` : ''}.`);
   }
-  if (meta) F.push(`No Meta, os ${meta.anuncios.length} reels em rodízio somaram <b>${compacto(meta.t.thruplays)} ThruPlays</b>, com vídeos assistidos por pelo menos 15 segundos.`);
-  if (google) F.push(`No Google e no YouTube, a semana somou <b>${compacto(google.t.impressoes)} impressões</b> e <b>${compacto(google.t.trueviews)} TrueViews</b>.`);
-  if (tiktok) F.push(`O TikTok iniciou a entrega de visualização de vídeo nas cinco regiões, com <b>${compacto(tiktok.t.views2s)} views de 2 segundos</b>.`);
+  if (meta) F.push(`No Meta, os ${meta.anuncios.length} reels em rodízio somaram <b>${compacto(meta.t.thruplays)} visualizações</b> de vídeo.`);
+  if (google) F.push(`No Google e no YouTube, a semana somou <b>${compacto(google.t.impressoes)} impressões</b> e <b>${compacto(google.t.trueviews)} visualizações</b> de vídeo.`);
+  if (tiktok) F.push(`O TikTok iniciou a entrega de visualização de vídeo nas cinco regiões, com <b>${compacto(tiktok.t.views2s)} visualizações</b>.`);
   const A = [];
   A.push(`<b>Novos conteúdos.</b> Estamos aguardando os novos vídeos para acelerar a entrega das metas que ainda não estão no ritmo. A agência vai subir esse material no Meta, no YouTube e no TikTok, ampliando o repertório de criativos nas três plataformas.`);
   const ini = metas && metas.lista.find(x => x.st === 'inicia');

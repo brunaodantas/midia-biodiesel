@@ -359,3 +359,10 @@
 .bio-lista-ads .esq-dados .r{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:11.5px}
 .bio-lista-ads .esq-dados div:last-child:nth-child(4n+1){grid-column:1/-1;display:flex;align-items:baseline;gap:10px}
 .bio-lista-ads .esq-dados div:last-child:nth-child(4n+1) .v{margin-top:0}
+
+/* linha sob o nome da plataforma, igual à dos pontos fortes */
+#criativos .bio-sub{padding-bottom:14px;border-bottom:1px solid rgba(23,22,26,.16);position:relative;margin-bottom:26px}
+#criativos .bio-sub::after{content:"";position:absolute;left:0;bottom:-1px;width:72px;height:2px;background:var(--grad-h)}
+
+.bio-lista-ads .esq-ad .mid.contain{background:#1d7a3a}
+.bio-lista-ads .esq-ad .mid.contain img{object-fit:contain}
