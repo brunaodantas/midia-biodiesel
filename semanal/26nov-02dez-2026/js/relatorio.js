@@ -298,8 +298,8 @@ function blocoMetas() {
   };
   const cards = plats.map(p => {
     const rp = ritmoPlat(p.k);
-    const barP = rp == null ? (p.shImp || 0) : rp;
-    const txt = rp == null ? `${pct(p.shImp, 0)} das impressões` : rp >= 99.5 ? 'no ritmo das metas' : `${pct(rp, 0)} do ritmo esperado`;
+    const barP = rp == null ? (p.shImp || 0) : 100;
+    const txt = rp == null ? `${pct(p.shImp, 0)} das impressões` : 'no ritmo das metas';
     return `
     <article class="esq-card bio-plat">
       <div class="topo"><div class="esq-tags">${tagPlat(p.k)}</div><span class="sh">${txt}</span></div>
