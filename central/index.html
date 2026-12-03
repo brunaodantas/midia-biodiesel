@@ -9,15 +9,33 @@
 <link rel="preload" href="../esquiner/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../esquiner/esquiner.css?v=1">
 <style>
-.cen-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:36px}
-.cen-card{display:flex;flex-direction:column;gap:14px;padding:28px;text-decoration:none;color:inherit}
-.cen-card .tag{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.65}
-.cen-card h3{font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.05;letter-spacing:-.04em;margin:0}
-.cen-card p{margin:0;opacity:.75}
-.cen-card .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
-.cen-card.vazio{opacity:.55}
-.cen-sec h2{font-weight:400;font-size:clamp(30px,3.4vw,46px);letter-spacing:-.045em;line-height:1.03;margin:0}
+.cen-lista{padding:64px 0 40px}
 .cen-capa{min-height:62svh}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.tab{display:inline-flex;align-items:center;gap:8px;font:500 15px var(--sans,inherit);background:transparent;color:var(--carvao);border:1px solid rgba(23,22,26,.16);border-radius:99px;padding:10px 20px;cursor:pointer;transition:transform .3s}
+.tab:hover{transform:translateY(-2px)}
+.tab.active{background:var(--carvao);color:var(--papel);border-color:var(--carvao)}
+.tab .novo{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(139,92,255,.16);color:#5b2fd6}
+.tab.active .novo{background:rgba(236,234,227,.18);color:var(--papel)}
+#panel-slot{display:flex;flex-direction:column;gap:14px}
+.panel{position:relative;display:flex;align-items:center;gap:28px;background:#fbfaf6;border:1px solid rgba(23,22,26,.09);border-radius:22px;padding:28px 32px;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(180deg,#ff6a3d,#ff3d8b);border-radius:0 3px 3px 0}
+.panel-date{flex:0 0 auto;width:130px;border-right:1px solid rgba(23,22,26,.09);padding-right:24px}
+.panel-tag{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#5c5963}
+.panel-range{font-size:26px;letter-spacing:-.04em;line-height:1.05;margin-top:6px}
+.panel-year{font-size:14px;color:#5c5963;margin-top:2px}
+.panel-body{flex:1;min-width:0}
+.panel-body h3{font-weight:400;font-size:26px;letter-spacing:-.04em;line-height:1.05;margin:0 0 8px}
+.panel-body p{font-size:16px;color:#5c5963;margin:0}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:500;letter-spacing:.04em;padding:4px 12px;border-radius:99px;border:1px solid rgba(23,22,26,.16);color:#5c5963}
+.panel-acoes{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+.bt{display:inline-flex;justify-content:center;align-items:center;gap:.4em;font:500 15px var(--sans,inherit);background:var(--carvao);color:var(--papel);padding:12px 24px;border-radius:99px;text-decoration:none;transition:transform .3s}
+.bt:hover{transform:translateY(-2px) scale(1.03)}
+.bt.fn{background:rgba(255,255,255,.62);color:var(--carvao);box-shadow:inset 0 0 0 1px rgba(23,22,26,.3)}
+.note{margin-top:34px;border-top:1px solid rgba(23,22,26,.16);padding-top:24px;color:#5c5963;font-size:16px;max-width:760px}
+.note-t{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+@media(max-width:820px){.panel{flex-direction:column;align-items:flex-start;gap:16px;padding:24px}.panel-date{border-right:none;width:auto;padding-right:0}.panel-acoes{flex-direction:row;width:100%}.panel-acoes .bt{flex:1}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -25,7 +43,7 @@
 <header class="esq-barra">
   <div class="esq-wrap">
     <a href="#topo" aria-label="esquina, voltar ao topo"><span class="esq-logo" data-v="contorno" data-anim="abre"></span></a>
-    <nav aria-label="seções"><a href="#semanal">Semanais</a><a href="#mensal">Mensais</a></nav>
+    <nav aria-label="seções"><a href="#relatorios">Relatórios</a></nav>
   </div>
 </header>
 
@@ -40,32 +58,13 @@
   </div>
 </section>
 
-<section class="esq-sec cen-sec" id="semanal">
+<section class="esq-sec cen-lista" id="relatorios">
   <div class="esq-wrap">
-    <h2 data-rev>Relatórios semanais</h2>
-    <div class="cen-lista" data-rev-filhos>
-      <article class="esq-card cen-card">
-        <span class="tag">semana atual</span>
-        <h3>26/11 a 02/12</h3>
-        <p>Entrega por plataforma, regiões, criativos e próximos passos.</p>
-        <div class="links">
-          <a class="esq-btn" href="../semanal/26nov-02dez-2026/">abrir relatório</a>
-          <a class="esq-btn" href="../semanal/26nov-02dez-2026/biodiesel-midia-semana-26nov-02dez-2026.pdf" download>pdf</a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="esq-sec cen-sec" id="mensal">
-  <div class="esq-wrap">
-    <h2 data-rev>Relatórios mensais</h2>
-    <div class="cen-lista" data-rev-filhos>
-      <article class="esq-card cen-card vazio">
-        <span class="tag">em breve</span>
-        <h3>Primeiro mensal</h3>
-        <p>Entra aqui quando o ciclo fechar.</p>
-      </article>
+    <div class="tabs" id="tabs"></div>
+    <div id="panel-slot"></div>
+    <div class="note">
+      <div class="note-t">Como esta central funciona</div>
+      <p>Cada mês reúne os boletins semanais do período e os relatórios mensais do ciclo. Escolha o mês para ver os períodos disponíveis e abra o relatório ou baixe o PDF.</p>
     </div>
   </div>
 </section>
@@ -76,6 +75,32 @@
     <div class="lin"><span>relatório produzido pela esquina</span><span>biodiesel · patrimônio do brasil</span></div>
   </div>
 </footer>
+<script>
+const DATA = {
+  dezembro: { label: "Dezembro", novo: true, periodos: [
+    { tag: "Semanal", range: "26/11 a 02/12", ano: "2026", titulo: "Relatório Semanal, Patrimônio do Brasil",
+      desc: "Entrega por plataforma, regiões, criativos e próximos passos de Meta Ads, Google Ads e TikTok Ads.",
+      chips: ["Meta Ads", "Google Ads", "TikTok Ads", "PDF disponível"],
+      href: "../semanal/26nov-02dez-2026/", pdf: "../semanal/26nov-02dez-2026/biodiesel-midia-semana-26nov-02dez-2026.pdf" }
+  ] }
+};
+const MESES = ["dezembro"];
+let ativo = MESES[MESES.length - 1];
+function tabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = MESES.map(m => `<button class="tab${m === ativo ? ' active' : ''}" data-m="${m}">${DATA[m].label}${DATA[m].novo ? '<span class="novo">Novo</span>' : ''}</button>`).join('');
+  el.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { ativo = b.dataset.m; tabs(); painel(); }));
+}
+function painel() {
+  document.getElementById('panel-slot').innerHTML = DATA[ativo].periodos.map(p => `
+    <div class="panel">
+      <div class="panel-date"><div class="panel-tag">${p.tag}</div><div class="panel-range">${p.range}</div><div class="panel-year">${p.ano}</div></div>
+      <div class="panel-body"><h3>${p.titulo}</h3><p>${p.desc}</p><div class="chips">${p.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
+      <div class="panel-acoes"><a class="bt" href="${p.href}">Abrir relatório &#8594;</a>${p.pdf ? `<a class="bt fn" href="${p.pdf}" download>Baixar PDF</a>` : ''}</div>
+    </div>`).join('');
+}
+tabs(); painel();
+</script>
 <script src="../esquiner/esquiner.js?v=1"></script>
 </body>
 </html>
