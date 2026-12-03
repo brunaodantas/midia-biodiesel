@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Relatório semanal · Biodiesel, Patrimônio do Brasil · Esquina</title>
+<!-- Relatório semanal Biodiesel · Patrimônio do Brasil (Meta Ads, Google Ads, TikTok Ads).
+     Os números vêm de dados/dados.js, gerado pelo atualizar.py a partir das pastas
+     "RESULTADOS - DD:MM A DD:MM". Para atualizar: python3 atualizar.py e recarregar. -->
+<link rel="icon" href="esquiner/marca/esquina-simbolo-ia.svg">
+<link rel="preload" href="esquiner/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="esquiner/esquiner.css?v=1">
+<link rel="stylesheet" href="css/bio.css?v=13">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- ===================== BARRA ===================== -->
+<header class="esq-barra">
+  <div class="esq-wrap">
+    <a href="#topo" aria-label="esquina, voltar ao topo"><span class="esq-logo" data-v="contorno" data-anim="abre"></span></a>
+    <nav aria-label="seções" id="bio-nav">
+      <a href="#resumo">Resumo</a>
+      <a href="#mapa">Regiões</a>
+      <a href="#criativos">Criativos</a>
+      <a href="#diagnostico">Próximos passos</a>
+    </nav>
+    <button class="esq-btn" data-print type="button">exportar pdf</button>
+    <button class="esq-menu" type="button" aria-label="abrir menu"><span></span></button>
+  </div>
+</header>
+
+<!-- ===================== CAPA ===================== -->
+<section class="esq-capa luz grao" id="topo">
+  <div class="esq-sup" data-v="neon" aria-hidden="true"></div>
+  <div class="esq-wrap">
+    <div class="esq-topo bio-topo" data-rev>
+      <span class="bio-label destaque" id="capa-periodo">–</span>
+      <span class="bio-labels" id="capa-plats"></span>
+    </div>
+    <div class="esq-meio">
+      <div class="esq-parceiros" data-rev><img src="assets/logo-branco.png" alt="Biodiesel, Patrimônio do Brasil" class="bio-logo-cli"></div>
+      <h1 class="esq-h1" data-rev="sobe"><span class="bio-sobre">O patrimônio que</span><br><span class="px">move o Brasil</span></h1>
+      <p class="esq-sub" data-rev style="--d:.15s" id="capa-sub">Meta Ads, Google Ads e TikTok Ads nas cinco regiões do país.</p>
+    </div>
+    <div class="esq-bigs" data-rev-filhos id="capa-bigs"></div>
+  </div>
+  <span class="esq-rolar" aria-hidden="true"></span>
+</section>
+
+<!-- ===================== HUB DE SEMANAS ===================== -->
+<div class="bio-hub" id="hub">
+  <div class="esq-wrap bio-hub-in">
+    <span class="bio-hub-rot">semanas</span>
+    <div class="bio-hub-abas" id="hub-abas" role="tablist" aria-label="semanas do relatório"></div>
+  </div>
+</div>
+
+<!-- ===================== CONTEÚDO DA SEMANA (montado pelo js/relatorio.js) ===================== -->
+<main id="bio-semana"></main>
+
+<!-- ===================== RODAPÉ ===================== -->
+<footer class="esq-rodape luz grao">
+  <div class="esq-wrap">
+    <span class="esq-logo" data-v="neon" data-anim="acende" data-repete></span>
+    <div class="lin">
+      <span>relatório produzido pela esquina</span>
+      <span id="rodape-periodo">biodiesel · patrimônio do brasil</span>
+      <span>fontes: meta ads manager · google ads · tiktok ads manager · malha regional: ibge</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="js/mapa-brasil.js"></script>
+<script>/* dados sempre frescos: o F5 nunca usa uma versão em cache */document.write('<script src="dados/dados.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="js/relatorio.js?v=16"></script>
+<script src="esquiner/esquiner.js?v=1"></script>
+<script>window.BIOREL && BIOREL.graficos();</script>
+</body>
+</html>
