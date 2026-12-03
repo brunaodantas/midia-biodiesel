@@ -154,6 +154,7 @@ const meta = calcMeta(W), google = calcGoogle(W), tiktok = calcTiktok(W);
 const videos = W.youtube ? W.youtube.videos.slice().sort((a, b) => (b.trueviews - a.trueviews) || (b.impressoes - a.impressoes)) : [];
 
 /* ---------- consolidado ---------- */
+const nConteudos = (meta ? meta.anuncios.length : 0) + videos.length + (tiktok ? 1 : 0);
 const plats = [];
 if (meta) plats.push({ k: 'meta', nome: PLAT.meta, impressoes: meta.t.impressoes, cliques: meta.t.cliques, views: meta.t.thruplays, viewsNome: 'visualizações', segs: meta.t.seguidores });
 if (google) plats.push({ k: 'google', nome: PLAT.google, impressoes: google.t.impressoes, cliques: google.t.cliques, views: google.t.trueviews, viewsNome: 'visualizações', segs: 0 });
@@ -263,8 +264,7 @@ $('#capa-bigs').innerHTML = [
   `<div class="esq-big"><span class="v">${compacto(T.impressoes)}</span><span class="r">impressões totais</span></div>`,
   `<div class="esq-big"><span class="v">${compacto(T.views)}</span><span class="r">visualizações</span></div>`,
   `<div class="esq-big"><span class="v" ${cntInt(T.cliques)}>${int(T.cliques)}</span><span class="r">cliques</span></div>`,
-  metas ? `<div class="esq-big"><span class="v">${metas.batidas + metas.ritmo}<small> de ${metas.ativas}</small></span><span class="r">metas no ritmo</span></div>`
-    : `<div class="esq-big"><span class="v" ${cntInt(T.seguidores)}>${int(T.seguidores)}</span><span class="r">novos seguidores</span></div>`
+  `<div class="esq-big"><span class="v">${nConteudos}<small> vídeos</small></span><span class="r">no ar nas três plataformas</span></div>`
 ].join('');
 $('#rodape-periodo').textContent = `biodiesel · patrimônio do brasil · ${W.acumulado ? 'acumulado' : 'semana'} ${periodoTxt}`;
 document.title = `Biodiesel Mídia - Semana ${W.acumulado ? 'acumulada' : W.rotulo}`;
@@ -481,7 +481,7 @@ function blocoMetas() {
   if (dg) F.push(`No Demand Gen, o banner e o vídeo de 60 segundos têm taxa de clique bem acima da do Display, o que mostra público qualificado chegando ao site.`);
   if (tiktok && tiktok.t.impressoes) {
     const r = tiktok.t.views2s / tiktok.t.impressoes;
-    if (r >= .3) F.push(`Na estreia do TikTok, ${r >= .45 ? 'quase metade' : 'cerca de um terço'} de quem viu o vídeo assistiu: o formato vertical conversa bem com o público da rede.`);
+    if (r >= .3) F.push(`Na estreia do TikTok, ${r >= .45 ? 'quase metade' : 'cerca de um terço'} das exibições do vídeo virou visualização: o formato vertical conversa bem com o público da rede.`);
   }
   if (metas) {
     const ok = metas.lista.filter(x => x.st === 'batida' || x.st === 'ritmo');
@@ -495,7 +495,7 @@ function blocoMetas() {
   A.push(`<b>Entrega por região.</b> A agência acompanha a entrega diariamente e ajusta verba e distribuição entre as campanhas para fechar as metas até ${metas ? dataAno(metas.fim) : '23/12/2026'}.`);
   A.push(`<b>Rodízio de criativos.</b> Os conteúdos com melhor resposta de cada plataforma ganham mais espaço na veiculação, e os novos entram em teste conforme forem publicados.`);
   const cards = [];
-  if (metas) cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">metas no ritmo</span><span class="m">${metas.batidas + metas.ritmo} de ${metas.ativas}</span><p class="esq-p">metas ativas do ciclo no passo certo, no dia ${metas.decorrido} de ${metas.total}. Os novos conteúdos vão acelerar ainda mais a entrega.</p></article>`);
+  cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">conteúdos no ar</span><span class="m">${nConteudos} vídeos</span><p class="esq-p">${meta ? meta.anuncios.length + ' reels no Meta, ' : ''}${videos.length ? videos.length + ' vídeos no YouTube e ' : ''}${tiktok ? '1 vídeo no TikTok' : ''}. Os que têm melhor resposta ganham mais espaço, e os novos conteúdos vão acelerar ainda mais a entrega.</p></article>`);
   cards.push(`<article class="esq-card"><span class="barra-neon azul"></span><span class="n">presença regional</span><span class="m">5 regiões</span><p class="esq-p">Norte, Nordeste, Centro-Oeste, Sudeste e Sul com entrega nas três plataformas.</p></article>`);
   S.push(`
 <section class="esq-sec esq-escuro grao bio-diag" id="diagnostico">
