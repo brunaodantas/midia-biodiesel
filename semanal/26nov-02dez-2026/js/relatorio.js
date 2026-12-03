@@ -410,11 +410,11 @@ function blocoMetas() {
 <section class="esq-sec esq-papel" id="criativos">
   <div class="esq-wrap">
     ${cab(n(), 'criativos · clique em ver o post', 'Os conteúdos <span class="px">no ar</span>', 'Os vídeos veiculados na semana em cada plataforma. O botão abre o post original na rede.')}
-    ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões</span></p>
+    ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} reels em rodízio · ordenados por impressões · <i class="tot">${compacto(meta.t.impressoes)} impressões e ${compacto(meta.t.thruplays)} ThruPlays no total</i></span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
-    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões</span></p>
+    ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por impressões · <i class="tot">${compacto(videos.reduce((a, v) => a + (v.impressoes || 0), 0))} impressões e ${compacto(videos.reduce((a, v) => a + (v.trueviews || 0), 0))} TrueViews nos vídeos</i></span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
-    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões</span></p>
+    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões · <i class="tot">${compacto(tiktok.t.impressoes)} impressões e ${compacto(tiktok.t.views2s)} views de 2 s no total</i></span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}</div>` : ''}
   </div>
 </section>`);
