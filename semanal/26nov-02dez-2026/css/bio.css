@@ -366,3 +366,28 @@
 
 .bio-lista-ads .esq-ad .mid.contain{background:#1d7a3a}
 .bio-lista-ads .esq-ad .mid.contain img{object-fit:contain}
+
+/* ---------- PDF A4: cada seção começa em página nova, títulos colados ao conteúdo ---------- */
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:var(--papel)}
+  .esq-sec{break-before:page;padding:34px 0;min-height:0}
+  #resumo{break-before:page}
+  .esq-capa{min-height:1690px;break-after:page}
+  #resumo{padding:20px 0}
+  #resumo .bio-metas-res{margin-top:28px}
+  #resumo .esq-mt{margin-top:20px!important}
+  #resumo .bio-bl{padding:7px 20px;gap:14px}
+  #resumo .bio-bl .nm b{font-size:14px}
+  #resumo .bio-ciclo{margin-bottom:8px}
+  #resumo .bio-ml,#resumo .bio-metas li,#resumo .bio-meta{padding-top:6px;padding-bottom:6px}
+  .bio-sub{break-after:avoid;margin-top:30px!important}
+  #criativos .bio-sub{break-after:avoid}
+  .bio-sub + .esq-grid,.bio-sub + .bio-bullet{break-before:avoid}
+  .esq-ad,.esq-card,.bio-bl,.esq-kpi{break-inside:avoid}
+  .esq-grid.bio-lista-ads{gap:12px}
+  .bio-bullet{break-inside:auto}
+  .bio-bl{padding:11px 20px}
+  .bio-fonte{break-before:avoid}
+  .esq-rodape,.esq-fim{break-before:avoid}
+}
