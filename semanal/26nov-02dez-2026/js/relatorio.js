@@ -458,7 +458,7 @@ function blocoMetas() {
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
     ${blocoDisplay}
     ${blocoDG}
-    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">criativo único nas cinco regiões</span></p>
+    ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">estreia na rede · vídeo vertical</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${peca}<article class="esq-card bio-regmini"><span class="esq-rot">impressões por região</span>${(() => { const mx = Math.max(...tiktok.regioes.map(x => x.impressoes || 0), 1); return tiktok.regioes.slice().sort((x, y) => y.impressoes - x.impressoes).map(x => `<div class="lh"><span>${esc(x.r)}</span><span class="tr"><i style="width:${(x.impressoes / mx * 100).toFixed(1)}%"></i></span><b>${compacto(x.impressoes)}</b></div>`).join(''); })()}</article></div>` : ''}
   </div>
 </section>`);
