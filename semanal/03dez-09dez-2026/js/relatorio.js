@@ -514,6 +514,11 @@ function blocoMetas() {
   if (ini) A.push(`<b>Reconhecimento no Meta.</b> A campanha de impressões (CPM) entra no ar em ${data(ini.inicioProg)}, seguindo o planejamento do ciclo${dsp ? `, enquanto o Display vai até ${data(dsp.fim)}` : ''}.`);
   A.push(`<b>Entrega por região.</b> A agência acompanha a entrega diariamente e ajusta verba e distribuição entre as campanhas para fechar as metas até ${metas ? dataAno(metas.fim) : '23/12/2026'}.`);
   A.push(`<b>Rodízio de criativos.</b> Os conteúdos com melhor resposta de cada plataforma ganham mais espaço na veiculação, e os novos entram em teste conforme forem publicados.`);
+  const DXs = (W.acumulado ? semanas[semanas.length - 1] : W).diagnostico;
+  if (DXs) {
+    const mt = F.filter(x => /^As metas/.test(x)), ap = A.filter(x => /Reconhecimento no Meta|Entrega por região/.test(x));
+    F.splice(0, F.length, ...DXs.fortes, ...mt); A.splice(0, A.length, ...DXs.passos, ...ap);
+  }
   const cards = [];
   const nTk = tiktok ? ((W.tiktok.criativos || []).length || 1) : 0;
   cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">conteúdos no ar</span><span class="m">${nConteudos} peças</span><p class="esq-p">${[meta ? meta.anuncios.length + ' no Meta' : '', videos.length ? videos.length + ' vídeos no YouTube' : '', nTk ? nTk + (nTk > 1 ? ' vídeos' : ' vídeo') + ' no TikTok' : ''].filter(Boolean).join(', ')}. Os que têm melhor resposta ganham mais espaço na veiculação.</p></article>`);
