@@ -517,7 +517,7 @@ function blocoMetas() {
   const DXs = (W.acumulado ? semanas[semanas.length - 1] : W).diagnostico;
   if (DXs) {
     const mt = F.filter(x => /^As metas/.test(x)), ap = A.filter(x => /Reconhecimento no Meta|Entrega por região/.test(x));
-    F.splice(0, F.length, ...DXs.fortes, ...mt); A.splice(0, A.length, ...DXs.passos, ...ap);
+    F.splice(0, F.length, ...DXs.fortes); A.splice(0, A.length, ...DXs.passos);
   }
   const cards = [];
   const nTk = tiktok ? ((W.tiktok.criativos || []).length || 1) : 0;
