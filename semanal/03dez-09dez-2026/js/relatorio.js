@@ -412,7 +412,7 @@ function blocoMetas() {
   const norm = s => sem(String(s || '')).replace(/[^A-Z0-9]+/g, ' ').trim();
   const achaLink = (mapa, nome) => { const k = Object.keys(mapa || {}).find(x => norm(x) === norm(nome)); return k ? mapa[k] : null; };
   const adCard = (a, i) => `<article class="esq-ad">
-      <div class="mid vert">${a.thumb ? `<img src="${esc(a.thumb)}" alt="${esc(a.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><span>${esc((a.formato || 'reels').toLowerCase())}</span><b>${esc(frase(a.nome))}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
+      <div class="mid vert">${a.thumb ? `<img class="fundo" src="${esc(a.thumb)}" alt="" aria-hidden="true"><img src="${esc(a.thumb)}" alt="${esc(a.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><span>${esc((a.formato || 'reels').toLowerCase())}</span><b>${esc(frase(a.nome))}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
       <div class="cp"><span class="fmt">instagram · ${esc((a.formato || 'reels').toLowerCase())}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(frase(a.nome))}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(a.impressoes))}
@@ -434,7 +434,7 @@ function blocoMetas() {
         ${tagVer(yt)}</div></article>`;
   };
   const peca = tiktok ? `<article class="esq-ad">
-      <div class="mid vert">${ct.thumb ? `<img src="${esc(ct.thumb)}" alt="${esc(ct.criativo || 'criativo TikTok')}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(ct.criativo || 'criativo')}</b></div>`}</div>
+      <div class="mid vert">${ct.thumb ? `<img class="fundo" src="${esc(ct.thumb)}" alt="" aria-hidden="true"><img src="${esc(ct.thumb)}" alt="${esc(ct.criativo || 'criativo TikTok')}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(ct.criativo || 'criativo')}</b></div>`}</div>
       <div class="cp"><span class="fmt">tiktok · vídeo vertical${ct.duracao ? ' · ' + esc(ct.duracao) : ''}</span><h4>${esc(ct.criativo || 'Criativo')}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(tiktok.t.impressoes))}
@@ -443,7 +443,7 @@ function blocoMetas() {
         </div>
         ${tagVer(LINKS.tiktok)}</div></article>` : '';
   const pecas = tiktok && (W.tiktok.criativos || []).length ? W.tiktok.criativos.map((c, i) => `<article class="esq-ad">
-      <div class="mid vert">${c.thumb ? `<img src="${esc(c.thumb)}" alt="${esc(c.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(c.nome)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
+      <div class="mid vert">${c.thumb ? `<img class="fundo" src="${esc(c.thumb)}" alt="" aria-hidden="true"><img src="${esc(c.thumb)}" alt="${esc(c.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(c.nome)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
       <div class="cp"><span class="fmt">tiktok · vídeo vertical · ${esc(c.duracao)}</span><h4>${esc(c.nome)}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(c.impressoes))}
@@ -602,4 +602,19 @@ function pintaMapa() {
 })();
 
 window.BIOREL = { graficos() { if (!window.ESQ) return; graficos.forEach(f => { try { f(); } catch (e) { console.error(e); } }); } };
+})();
+
+/* miniaturas verticais: se a imagem não for retrato, mostrar inteira e centralizada */
+(function () {
+  const ajusta = im => {
+    if (!im.naturalWidth || im.classList.contains('fundo')) return;
+    const m = im.closest('.bio-lista-ads .esq-ad .mid:not(.largo)');
+    if (m) m.classList.toggle('inteira', im.naturalWidth / im.naturalHeight > 0.7 && !VERT_YT.some(id => (im.getAttribute('src') || '').includes(id)));
+  };
+  const VERT_YT = ['5cyxL0PLKKY', 'RLi4EbwhLBg', 'RdYzdqN52Rw', 'a31tMRlHtIs'];
+  const yt = im => { const m = im.closest('.mid.largo'); if (m && !im.classList.contains('fundo')) m.classList.toggle('cheia', VERT_YT.some(id => (im.getAttribute('src') || '').includes(id))); };
+  document.addEventListener('load', e => { if (e.target && e.target.tagName === 'IMG') { ajusta(e.target); yt(e.target); } }, true);
+  const passa = () => document.querySelectorAll('.bio-lista-ads .esq-ad .mid img:not(.fundo)').forEach(im => { if (im.complete) { ajusta(im); yt(im); } });
+  new MutationObserver(passa).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('load', passa); passa();
 })();

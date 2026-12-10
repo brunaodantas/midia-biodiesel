@@ -400,3 +400,13 @@
 /* miniatura larga (YouTube e Demand Gen): quadro inteiro e centralizado, com o próprio quadro desfocado atrás */
 .bio-lista-ads .esq-ad .mid.largo:not(.contain) img.fundo{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(18px) brightness(.7);z-index:0}
 .bio-lista-ads .esq-ad .mid.largo:not(.contain) img:not(.fundo){position:absolute;inset:0;z-index:1;object-fit:contain;object-position:center center}
+/* miniatura vertical (Meta e TikTok): retrato preenche; imagem quadrada ou larga aparece inteira e centralizada, com o próprio quadro desfocado atrás */
+.bio-lista-ads .esq-ad .mid:not(.largo) img.fundo{display:none}
+.bio-lista-ads .esq-ad .mid:not(.largo).inteira img.fundo{display:block;position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(18px) brightness(.7);z-index:0}
+.bio-lista-ads .esq-ad .mid:not(.largo).inteira img:not(.fundo){position:absolute;inset:0;z-index:1;object-fit:contain;object-position:center center}
+/* vídeo vertical dentro do quadro 16:9: mantém o preenchimento, já centralizado pelo próprio quadro */
+.bio-lista-ads .esq-ad .mid.largo.cheia img.fundo{display:none}
+.bio-lista-ads .esq-ad .mid.largo.cheia img:not(.fundo){object-fit:cover;object-position:center center}
+/* coluna da miniatura vertical com proporção próxima de 9:16, para o lettering aparecer maior */
+.bio-lista-ads .esq-ad .mid:not(.largo){width:150px}
+@media (max-width:820px){.bio-lista-ads .esq-ad .mid:not(.largo){width:96px}}
