@@ -424,7 +424,7 @@ function blocoMetas() {
   const vCard = (v, i) => {
     const yt = v.id ? `https://www.youtube.com/watch?v=${v.id}` : v.url;
     return `<article class="esq-ad">
-      <div class="mid largo">${v.thumb ? `<img src="${esc(v.thumb)}" alt="${esc(v.titulo)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(v.titulo)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
+      <div class="mid largo">${v.thumb ? `<img class="fundo" src="${esc(v.thumb)}" alt="" aria-hidden="true"><img src="${esc(v.thumb)}" alt="${esc(v.titulo)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(v.titulo)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
       <div class="cp"><span class="fmt">youtube${v.duracao ? ' · ' + esc(v.duracao) : ''}${i === 0 ? ' · maior entrega' : ''}</span><h4>${esc(v.titulo)}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(v.impressoes))}
@@ -465,7 +465,7 @@ function blocoMetas() {
     </div>`;
   })() : '';
   const blocoDG = GB && GB.demandgen ? `<p class="bio-sub esq-mt" data-rev>Demand Gen <span class="esq-rot">formatos que mais entregaram</span></p>
-    <div class="esq-grid bio-lista-ads" data-rev-filhos>${GB.demandgen.map(x => `<article class="esq-ad"><div class="mid largo"><img src="${esc(x.img)}" alt="${esc(x.nome)}" loading="lazy"></div>
+    <div class="esq-grid bio-lista-ads" data-rev-filhos>${GB.demandgen.map(x => `<article class="esq-ad"><div class="mid largo"><img class="fundo" src="${esc(x.img)}" alt="" aria-hidden="true"><img src="${esc(x.img)}" alt="${esc(x.nome)}" loading="lazy"></div>
         <div class="cp"><span class="fmt">google demand gen · ${esc(x.tipo)}</span><h4>${esc(x.nome)}</h4>
           <div class="esq-dados">${miniDado('impressões', compacto(x.impressoes))}${miniDado('cliques', int(x.cliques))}${miniDado('taxa de clique', ctrG(x.cliques, x.impressoes))}</div></div></article>`).join('')}</div>` : '';
   S.push(`

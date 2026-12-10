@@ -396,3 +396,7 @@
   .bio-fonte{break-before:avoid}
   .esq-rodape,.esq-fim{break-before:avoid}
 }
+
+/* miniatura larga (YouTube e Demand Gen): quadro inteiro e centralizado, com o próprio quadro desfocado atrás */
+.bio-lista-ads .esq-ad .mid.largo:not(.contain) img.fundo{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(18px) brightness(.7);z-index:0}
+.bio-lista-ads .esq-ad .mid.largo:not(.contain) img:not(.fundo){position:absolute;inset:0;z-index:1;object-fit:contain;object-position:center center}
