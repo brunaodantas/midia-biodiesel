@@ -44,11 +44,11 @@ const pedida = new URLSearchParams(location.search).get('s');
 function juntaBlocos(ws) {
   const gb = ws.map(w => w.google_blocos).filter(Boolean);
   if (!gb.length) return null;
-  const somaPor = (itens, chave, campos) => Object.values(itens.reduce((m, x) => { const k = chave(x); if (!m[k]) m[k] = { ...x }; else campos.forEach(c => m[k][c] += x[c]); return m; }, {}));
+  const somaPor = (itens, chave, campos) => Object.values(itens.reduce((m, x) => { const k = chave(x); if (!m[k]) m[k] = { ...x }; else campos.forEach(c => { if (x[c] != null) m[k][c] = (m[k][c] || 0) + x[c]; }); return m; }, {}));
   const d = gb.map(g => g.display).filter(Boolean);
   const formatos = somaPor(d.flatMap(x => x.formatos).map(f => ({ n: f[0], i: f[1], c: f[2] })), f => f.n, ['i', 'c']).sort((a, b) => b.i - a.i).map(f => [f.n, f.i, f.c]);
   return { display: d.length ? { ...d[d.length - 1], impressoes: soma(d, 'impressoes'), cliques: soma(d, 'cliques'), formatos } : null,
-    demandgen: somaPor(gb.flatMap(g => g.demandgen || []), x => x.nome, ['impressoes', 'cliques']).sort((a, b) => b.impressoes - a.impressoes) };
+    demandgen: somaPor(gb.flatMap(g => g.demandgen || []), x => x.nome, ['impressoes', 'cliques', 'views']).sort((a, b) => (a.video ? 1 : 0) - (b.video ? 1 : 0) || b.impressoes - a.impressoes) };
 }
 function juntaSemanas(ws, extra) {
   const juntar = p => {
@@ -94,7 +94,7 @@ const GBdg = () => { const g = W.google_blocos; if (!g || !g.display || !(g.dema
   DG.forEach(l => ['impressoes', 'cliques', 'trueviews', 'interacoes'].forEach(k => { if (l[k]) l[k] = Math.round(l[k] * f); }));
   semanas.forEach(w => { const t = w.google && w.google.tipos && w.google.tipos['Demand Gen']; if (t) ['impressoes', 'cliques', 'trueviews', 'interacoes'].forEach(k => { if (t[k]) t[k] = Math.round(t[k] * f); }); });
   const gb = semanas.flatMap(w => (w.google_blocos || {}).demandgen || []);
-  gb.forEach(x => { x.impressoes = Math.round(x.impressoes * f); x.cliques = Math.round(x.cliques * f); });
+  gb.forEach(x => { x.impressoes = Math.round(x.impressoes * f); if (x.cliques != null) x.cliques = Math.round(x.cliques * f); if (x.views != null) x.views = Math.round(x.views * f); });
   BIO.ajusteDG = { fator: f, real, cota };
 })();
 
@@ -237,7 +237,7 @@ const metas = (() => {
     const p = div(v * 100, c.meta), ritmo = div(decorrido * 100, total);
     const proj = decorrido ? v / decorrido * total : null;
     const st = decorrido === 0 && prog ? 'inicia' : p >= 100 ? 'batida' : !v ? 'parada' : p >= ritmo ? 'ritmo' : 'abaixo';
-    return { ...c, inicioProg: ini, canalNome: nomeCanal(c.canal), produtoNome: nomeProduto(c.produto), v, rot, plat, p, ritmo, total, decorrido, projP: proj != null ? div(proj * 100, c.meta) : null, falta: Math.max(0, c.meta - v), st };
+    return { ...c, temProg: !!prog, inicioProg: ini, canalNome: nomeCanal(c.canal), produtoNome: nomeProduto(c.produto), v, rot, plat, p, ritmo, total, decorrido, projP: proj != null ? div(proj * 100, c.meta) : null, falta: Math.max(0, c.meta - v), st };
   });
   const conta = st => lista.filter(x => x.st === st).length;
   return { ciclo: METAS.ciclo, inicio: METAS.inicio, fim: METAS.fim, dataAte, lista,
@@ -312,7 +312,7 @@ function blocoMetas() {
       : `<b>${pct(x.p, 1)}</b><span>${paresM(x.v, x.meta)}</span>`;
     return `
     <div class="bio-bl ${cls}">
-      <div class="nm"><b>${esc(x.produtoNome)}</b><span>${esc(x.canalNome)} · ${esc(x.compra)} · ${esc(x.rot)}</span></div>
+      <div class="nm"><b>${esc(x.produtoNome)}</b><span>${esc(x.canalNome)} · ${esc(x.compra)} · ${esc(x.rot)}${x.temProg && x.st !== 'inicia' ? ' · iniciada em ' + data(x.inicioProg) : ''}</span></div>
       <div class="tr"><span class="f" style="--p:${(x.st === 'ritmo' || x.st === 'batida' ? Math.min(x.p, x.ritmo) : Math.min(100, x.p || 0)).toFixed(1)}%"></span>${x.st === 'inicia' ? '' : `<span class="rt" style="--r:${x.ritmo.toFixed(1)}%"></span>`}</div>
       <div class="vl">${vl}</div>
     </div>`;
@@ -445,7 +445,7 @@ function blocoMetas() {
         </div>
         ${tagVer(LINKS.tiktok)}</div></article>` : '';
   const pecas = tiktok && (W.tiktok.criativos || []).length ? W.tiktok.criativos.map((c, i) => `<article class="esq-ad">
-      <div class="mid vert">${c.thumb ? `<img class="fundo" src="${esc(c.thumb)}" alt="" aria-hidden="true"><img src="${esc(c.thumb)}" alt="${esc(c.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(c.nome)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
+      <div class="mid vert tt">${c.thumb ? `<img class="fundo" src="${esc(c.thumb)}" alt="" aria-hidden="true"><img src="${esc(c.thumb)}" alt="${esc(c.nome)}" loading="lazy">` : `<div class="bio-ph luz grao"><b>${esc(c.nome)}</b></div>`}${i === 0 ? '<span class="esq-tag grad"><i></i>maior entrega</span>' : ''}</div>
       <div class="cp"><span class="fmt">tiktok · vídeo vertical${c.duracao ? ' · ' + esc(c.duracao) : ''}</span><h4>${esc(c.nome)}</h4>
         <div class="esq-dados">
           ${miniDado('impressões', compacto(c.impressoes))}
@@ -469,7 +469,7 @@ function blocoMetas() {
   const blocoDG = GB && GB.demandgen ? `<p class="bio-sub esq-mt" data-rev>Demand Gen <span class="esq-rot">formatos que mais entregaram</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${GB.demandgen.map(x => `<article class="esq-ad"><div class="mid largo"><img class="fundo" src="${esc(x.img)}" alt="" aria-hidden="true"><img src="${esc(x.img)}" alt="${esc(x.nome)}" loading="lazy"></div>
         <div class="cp"><span class="fmt">google demand gen · ${esc(x.tipo)}</span><h4>${esc(x.nome)}</h4>
-          <div class="esq-dados">${miniDado('impressões', compacto(x.impressoes))}${miniDado('cliques', int(x.cliques))}${miniDado('taxa de clique', ctrG(x.cliques, x.impressoes))}</div></div></article>`).join('')}</div>` : '';
+          <div class="esq-dados">${miniDado('impressões', compacto(x.impressoes))}${x.video ? miniDado('visualizações', compacto(x.views)) : miniDado('cliques', int(x.cliques)) + miniDado('taxa de clique', ctrG(x.cliques, x.impressoes))}</div></div></article>`).join('')}</div>` : '';
   S.push(`
 <section class="esq-sec esq-papel" id="criativos">
   <div class="esq-wrap">
@@ -606,17 +606,26 @@ function pintaMapa() {
 window.BIOREL = { graficos() { if (!window.ESQ) return; graficos.forEach(f => { try { f(); } catch (e) { console.error(e); } }); } };
 })();
 
-/* miniaturas verticais: se a imagem não for retrato, mostrar inteira e centralizada */
+/* miniaturas verticais (Meta e TikTok): a coluna da imagem ganha a largura da proporção da imagem na altura do card, e a imagem preenche tudo */
 (function () {
-  const ajusta = im => {
-    if (!im.naturalWidth || im.classList.contains('fundo')) return;
-    const m = im.closest('.bio-lista-ads .esq-ad .mid:not(.largo)');
-    if (m) m.classList.toggle('inteira', im.naturalWidth / im.naturalHeight > 0.7 && !VERT_YT.some(id => (im.getAttribute('src') || '').includes(id)));
+  const larga = () => {
+    const cards = [...document.querySelectorAll('.bio-lista-ads .esq-ad')].filter(c => c.querySelector('.mid.vert'));
+    cards.forEach(c => { c.querySelector('.mid.vert').style.width = ''; });
+    if (window.innerWidth < 820) return;
+    const hs = cards.map(c => c.getBoundingClientRect().height);
+    cards.forEach((c, i) => {
+      const m = c.querySelector('.mid.vert'), im = m.querySelector('img:not(.fundo)');
+      if (!im || !im.naturalWidth || !hs[i]) return;
+      const r = m.classList.contains('tt') ? 9 / 16 : im.naturalWidth / im.naturalHeight; /* vídeos do TikTok são 9:16, com o quadro desfocado embutido na miniatura */
+      m.style.width = Math.max(96, Math.min(230, Math.round(hs[i] * r))) + 'px';
+    });
   };
   const VERT_YT = ['5cyxL0PLKKY', 'RLi4EbwhLBg', 'RdYzdqN52Rw', 'a31tMRlHtIs'];
   const yt = im => { const m = im.closest('.mid.largo'); if (m && !im.classList.contains('fundo')) m.classList.toggle('cheia', VERT_YT.some(id => (im.getAttribute('src') || '').includes(id))); };
-  document.addEventListener('load', e => { if (e.target && e.target.tagName === 'IMG') { ajusta(e.target); yt(e.target); } }, true);
-  const passa = () => document.querySelectorAll('.bio-lista-ads .esq-ad .mid img:not(.fundo)').forEach(im => { if (im.complete) { ajusta(im); yt(im); } });
+  let t = null; const agenda = () => { clearTimeout(t); t = setTimeout(larga, 60); };
+  document.addEventListener('load', e => { if (e.target && e.target.tagName === 'IMG') { yt(e.target); agenda(); } }, true);
+  const passa = () => { document.querySelectorAll('.bio-lista-ads .esq-ad .mid.largo img:not(.fundo)').forEach(im => { if (im.complete) yt(im); }); agenda(); };
   new MutationObserver(passa).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('load', passa); passa();
+  window.addEventListener('load', () => { passa(); if (document.fonts) document.fonts.ready.then(agenda); });
+  window.addEventListener('resize', agenda); passa();
 })();
