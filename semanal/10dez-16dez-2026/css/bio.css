@@ -418,3 +418,13 @@
 .bio-lista-ads .esq-dados{display:flex;flex-wrap:wrap;gap:0;background:var(--papel);overflow:hidden;border-top:1px solid var(--linha-a)}
 .bio-lista-ads .esq-dados div{flex:1 1 92px;border-top:1px solid var(--linha-a);border-left:1px solid var(--linha-a);margin:-1px 0 0 -1px}
 .bio-lista-ads .esq-dados div:last-child:nth-child(4n+1){flex-basis:100%}
+
+/* 17/12, revisão: rótulo "dados até" legível e sem corte; barras de todas as regiões e plataformas preenchidas; cards de Meta e TikTok com a altura do próprio conteúdo */
+.bio-ciclo .hoje em{color:#eceae3;opacity:1;text-shadow:none}
+.bio-ciclo .hoje.dir em{left:auto;right:0;transform:skewX(14deg);transform-origin:right center}
+.esq-escuro .esq-rank .it .bar span{background:var(--grad-h);border-color:transparent}
+.bio-det .pl .b span{background:var(--grad-h);border-color:transparent}
+.bio-lista-ads.ini{align-items:start}
+/* vídeos verticais do YouTube e do Demand Gen: miniatura recortada no vídeo, sobre fundo liso */
+.bio-lista-ads .esq-ad .mid.largo.cheia{background:#121115}
+.bio-lista-ads .esq-ad .mid.largo.cheia img:not(.fundo){object-fit:contain}

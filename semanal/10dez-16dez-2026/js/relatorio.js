@@ -19,6 +19,7 @@ const nf = (d = 0) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d,
 const int = n => n == null || isNaN(n) ? '–' : nf(0).format(Math.round(n));
 const dec = (n, d = 2) => n == null || isNaN(n) || !isFinite(n) ? '–' : nf(d).format(n);
 const pct = (n, d = 1) => n == null || isNaN(n) || !isFinite(n) ? '–' : nf(d).format(n) + '%';
+const compactoT = n => { const a = Math.abs(n); return a >= 1e6 ? '+' + nf(2).format(n / 1e6) + 'M' : compacto(n); };
 const compacto2 = n => { const a = Math.abs(n); if (a >= 1e6) return '+' + nf(2).format(n / 1e6) + 'M'; if (a >= 1e3) return '+' + nf(2).format(n / 1e3) + 'k'; return int(n); };
 const compacto = n => { const a = Math.abs(n); if (a >= 1e6) return '+' + nf(1).format(n / 1e6) + 'M'; if (a >= 1e3) return '+' + nf(1).format(n / 1e3) + 'k'; return int(n); };
 const paresM = (v, m) => { const a = compacto(v), b = compacto(m); return a === b ? compacto2(v) + ' / ' + compacto2(m) : a + ' / ' + b; };
@@ -168,7 +169,8 @@ const meta = calcMeta(W), google = calcGoogle(W), tiktok = calcTiktok(W);
 const videos = W.youtube ? W.youtube.videos.slice().sort((a, b) => (b.trueviews - a.trueviews) || (b.impressoes - a.impressoes)) : [];
 
 /* ---------- consolidado ---------- */
-const nConteudos = (meta ? meta.anuncios.length : 0) + videos.length + (tiktok ? ((W.tiktok.criativos || []).length || 1) : 0);
+const nkC = s => { const k = sem(String(s || '')).replace(/[^A-Z0-9]+/g, ' ').trim(); return k === 'MARACANA' ? 'MARACANA 1 3 BILHAO DE ARVORES' : k; };
+const nConteudos = new Set([...(meta ? meta.anuncios.map(a => a.nome) : []), ...videos.map(v => v.titulo), ...(tiktok ? (W.tiktok.criativos || []).map(c => c.nome) : [])].map(nkC)).size;
 const plats = [];
 if (meta) plats.push({ k: 'meta', nome: PLAT.meta, impressoes: meta.t.impressoes, cliques: meta.t.cliques, views: meta.t.thruplays, viewsNome: 'visualizações', segs: meta.t.seguidores });
 if (google) plats.push({ k: 'google', nome: PLAT.google, impressoes: google.t.impressoes, cliques: google.t.cliques, views: google.t.trueviews, viewsNome: 'visualizações', segs: 0 });
@@ -236,7 +238,7 @@ const metas = (() => {
     const decorrido = Math.max(0, Math.min(total, dias(ini, dataAte) + 1));
     const p = div(v * 100, c.meta), ritmo = div(decorrido * 100, total);
     const proj = decorrido ? v / decorrido * total : null;
-    const st = decorrido === 0 && prog ? 'inicia' : p >= 100 ? 'batida' : !v ? 'parada' : p >= ritmo ? 'ritmo' : 'abaixo';
+    const st = decorrido === 0 && prog ? 'inicia' : p >= 100 && !c.andamento ? 'batida' : !v ? 'parada' : p >= ritmo ? 'ritmo' : 'abaixo';
     return { ...c, temProg: !!prog, inicioProg: ini, canalNome: nomeCanal(c.canal), produtoNome: nomeProduto(c.produto), v, rot, plat, p, ritmo, total, decorrido, projP: proj != null ? div(proj * 100, c.meta) : null, falta: Math.max(0, c.meta - v), st };
   });
   const conta = st => lista.filter(x => x.st === st).length;
@@ -273,12 +275,12 @@ const periodoTxt = `${data(W.inicio)} a ${dataAno(W.fim)}`;
 $('#capa-periodo').innerHTML = `<i></i>${W.acumulado ? 'Report acumulado' : W.parcial ? 'Report parcial' : 'Report semanal'}<b>·</b>${W.acumulado ? '' : 'Semana '}${periodoTxt}`;
 $('#capa-plats').innerHTML = plats.map(p => `<span class="bio-label">${p.nome}</span>`).join('');
 const ondeTxt = { meta: 'no Instagram', google: 'no YouTube', tiktok: 'no TikTok' };
-$('#capa-sub').innerHTML = `Do campo à cidade, do Norte ao Sul. ${W.acumulado ? 'Desde o início da campanha' : 'Nesta semana'}, a história do biodiesel apareceu <b>${compacto(T.impressoes)} vezes</b> ${plats.map(p => ondeTxt[p.k]).join(', ').replace(/, ([^,]*)$/, ' e $1')}, para brasileiros das cinco regiões do país.`;
+$('#capa-sub').innerHTML = `Do campo à cidade, do Norte ao Sul. ${W.acumulado ? 'Desde o início da campanha' : 'Nesta semana'}, a história do biodiesel apareceu <b>${compactoT(T.impressoes)} vezes</b> ${plats.map(p => ondeTxt[p.k]).join(', ').replace(/, ([^,]*)$/, ' e $1')}, para brasileiros das cinco regiões do país.`;
 $('#capa-bigs').innerHTML = [
-  `<div class="esq-big"><span class="v">${compacto(T.impressoes)}</span><span class="r">impressões totais</span></div>`,
+  `<div class="esq-big"><span class="v">${compactoT(T.impressoes)}</span><span class="r">impressões totais</span></div>`,
   `<div class="esq-big"><span class="v">${compacto(T.views)}</span><span class="r">visualizações</span></div>`,
   `<div class="esq-big"><span class="v" ${cntInt(T.cliques)}>${int(T.cliques)}</span><span class="r">cliques</span></div>`,
-  `<div class="esq-big"><span class="v">${nConteudos}<small> peças</small></span><span class="r">no ar nas três plataformas</span></div>`
+  `<div class="esq-big"><span class="v">${nConteudos}<small> conteúdos</small></span><span class="r">no ar nas três plataformas</span></div>`
 ].join('');
 $('#rodape-periodo').textContent = `biodiesel · patrimônio do brasil · ${W.acumulado ? 'acumulado' : 'semana'} ${periodoTxt}`;
 document.title = `Biodiesel Mídia - Semana ${W.acumulado ? 'acumulada' : W.rotulo}`;
@@ -307,13 +309,12 @@ function blocoMetas() {
   const linha = x => {
     const cls = x.st === 'inicia' ? 'parada' : x.st;
     const vl = x.st === 'inicia' ? `<b>início ${data(x.inicioProg)}</b><span>meta de ${compacto(x.meta)}</span>`
-      : x.p >= 100 ? `<b>no ritmo</b><span>meta de ${compacto(x.meta)}</span>`
-      : x.p >= 100 ? `<b>no ritmo</b><span>meta de ${compacto(x.meta)}</span>`
+      : x.p >= 100 ? `<b>${x.andamento ? 'em andamento' : 'no ritmo'}</b><span>meta de ${compacto(x.meta)}</span>`
       : `<b>${pct(x.p, 1)}</b><span>${paresM(x.v, x.meta)}</span>`;
     return `
     <div class="bio-bl ${cls}">
       <div class="nm"><b>${esc(x.produtoNome)}</b><span>${esc(x.canalNome)} · ${esc(x.compra)} · ${esc(x.rot)}${x.temProg && x.st !== 'inicia' ? ' · iniciada em ' + data(x.inicioProg) : ''}</span></div>
-      <div class="tr"><span class="f" style="--p:${(x.st === 'ritmo' || x.st === 'batida' ? Math.min(x.p, x.ritmo) : Math.min(100, x.p || 0)).toFixed(1)}%"></span>${x.st === 'inicia' ? '' : `<span class="rt" style="--r:${x.ritmo.toFixed(1)}%"></span>`}</div>
+      <div class="tr"><span class="f" style="--p:${(x.st === 'ritmo' || x.st === 'batida' || (x.andamento && x.p >= 100) ? Math.min(x.p, x.ritmo) : Math.min(100, x.p || 0)).toFixed(1)}%"></span>${x.st === 'inicia' ? '' : `<span class="rt" style="--r:${x.ritmo.toFixed(1)}%"></span>`}</div>
       <div class="vl">${vl}</div>
     </div>`;
   };
@@ -321,13 +322,13 @@ function blocoMetas() {
     <p class="bio-sub esq-mt" data-rev>Metas do ciclo <span class="esq-rot">dia ${M.decorrido} de ${M.total} · a barra é o andamento e o traço é onde a campanha deveria estar hoje</span></p>
     <div class="bio-ciclo" data-rev>
       <div class="lin"><span>${dataAno(M.inicio)} · início</span><span>fim · ${dataAno(M.fim)}</span></div>
-      <div class="barra" style="--n:${M.total}"><span class="f" style="--p:${cicloP.toFixed(1)}%"></span><span class="hoje" style="--p:${cicloP.toFixed(1)}%"><i></i><em>dados até ${data(M.dataAte)} · ${pct(cicloP, 0)} do ciclo</em></span></div>
+      <div class="barra" style="--n:${M.total}"><span class="f" style="--p:${cicloP.toFixed(1)}%"></span><span class="hoje${cicloP > 50 ? ' dir' : ''}" style="--p:${cicloP.toFixed(1)}%"><i></i><em>dados até ${data(M.dataAte)} · ${pct(cicloP, 0)} do ciclo</em></span></div>
     </div>
     <div class="bio-bullet" data-rev>${lista.map(linha).join('')}</div>
     <p class="bio-fonte" data-rev>Cada meta vale para a campanha inteira, somando as cinco regiões. CPM conta impressões, CPV conta visualizações de vídeo, CPE conta engajamentos e CPC conta cliques no link. Ajustes de campanha e de distribuição ao longo do ciclo servem para fechar todas as metas até ${dataAno(M.fim)}.</p>`;
 }
 (() => {
-  const lead = `<b>${compacto(T.impressoes)} impressões</b> e ${compacto(T.views)} visualizações em ${plats.length} plataformas, nas cinco regiões do país.${metas ? ` As metas do ciclo ${esc(metas.ciclo)} fecham em ${dataAno(metas.fim)}.` : ''}`;
+  const lead = `<b>${compactoT(T.impressoes)} impressões</b> e ${compacto(T.views)} visualizações em ${plats.length} plataformas, nas cinco regiões do país.${metas ? ` As metas do ciclo ${esc(metas.ciclo)} fecham em ${dataAno(metas.fim)}.` : ''}`;
   /* barra do card = andamento frente ao ritmo esperado das metas da plataforma (nunca passa de 100%) */
   const ritmoPlat = k => {
     const L = metas ? metas.lista.filter(x => x.plat === k && x.st !== 'inicia') : [];
@@ -355,7 +356,7 @@ function blocoMetas() {
   <div class="esq-wrap">
     ${cab(n(), `resumo · ${data(W.inicio)} a ${dataAno(W.fim)}`, 'A semana nas <span class="px">três plataformas</span>', lead)}
     <div class="esq-kpis k3" data-rev>
-      ${kpi('impressões', compacto(T.impressoes), plats.map(p => `${p.nome.split(' ')[0]} ${pct(p.shImp, 0)}`).join(' · '), true)}
+      ${kpi('impressões', compactoT(T.impressoes), plats.map(p => `${p.nome.split(' ')[0]} ${pct(p.shImp, 0)}`).join(' · '), true)}
       ${kpi('visualizações', compacto(T.views), plats.map(p => `${p.nome.split(' ')[0]} ${compacto(p.views)}`).join(' · '), true)}
       ${kpi('cliques', int(T.cliques), `CTR médio ${pct(T.ctr, 2)}`, false, cntInt(T.cliques))}
     </div>
@@ -475,13 +476,13 @@ function blocoMetas() {
   <div class="esq-wrap">
     ${cab(n(), 'criativos · clique em ver o post', 'Os conteúdos <span class="px">no ar</span>', 'Os conteúdos veiculados na semana em cada plataforma. O botão abre o post original na rede.')}
     ${meta ? `<p class="bio-sub" data-rev>Meta Ads <span class="esq-rot">${meta.anuncios.length} conteúdos em rodízio · ordenados por impressões</span></p>
-    <div class="esq-grid bio-lista-ads" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
+    <div class="esq-grid bio-lista-ads ini" data-rev-filhos>${meta.anuncios.map(adCard).join('')}</div>` : ''}
     ${videos.length ? `<p class="bio-sub esq-mt" data-rev>YouTube <span class="esq-rot">${videos.length} vídeos · ordenados por visualizações</span></p>
     <div class="esq-grid bio-lista-ads" data-rev-filhos>${videos.map(vCard).join('')}</div>` : ''}
     ${blocoDisplay}
     ${blocoDG}
     ${tiktok ? `<p class="bio-sub esq-mt" data-rev>TikTok Ads <span class="esq-rot">vídeos verticais</span></p>
-    <div class="esq-grid bio-lista-ads" data-rev-filhos>${pecas}<article class="esq-card bio-regmini"><span class="esq-rot">impressões por região</span>${(() => { const mx = Math.max(...tiktok.regioes.map(x => x.impressoes || 0), 1); return tiktok.regioes.slice().sort((x, y) => y.impressoes - x.impressoes).map(x => `<div class="lh"><span>${esc(x.r)}</span><span class="tr"><i style="width:${(x.impressoes / mx * 100).toFixed(1)}%"></i></span><b>${compacto(x.impressoes)}</b></div>`).join(''); })()}</article></div>` : ''}
+    <div class="esq-grid bio-lista-ads ini" data-rev-filhos>${pecas}<article class="esq-card bio-regmini"><span class="esq-rot">impressões por região</span>${(() => { const mx = Math.max(...tiktok.regioes.map(x => x.impressoes || 0), 1); return tiktok.regioes.slice().sort((x, y) => y.impressoes - x.impressoes).map(x => `<div class="lh"><span>${esc(x.r)}</span><span class="tr"><i style="width:${(x.impressoes / mx * 100).toFixed(1)}%"></i></span><b>${compacto(x.impressoes)}</b></div>`).join(''); })()}</article></div>` : ''}
   </div>
 </section>`);
 })();
@@ -523,7 +524,7 @@ function blocoMetas() {
   }
   const cards = [];
   const nTk = tiktok ? ((W.tiktok.criativos || []).length || 1) : 0;
-  cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">conteúdos no ar</span><span class="m">${nConteudos} peças</span><p class="esq-p">${[meta ? meta.anuncios.length + ' no Meta' : '', videos.length ? videos.length + ' vídeos no YouTube' : '', nTk ? nTk + (nTk > 1 ? ' vídeos' : ' vídeo') + ' no TikTok' : ''].filter(Boolean).join(', ')}. Os que têm melhor resposta ganham mais espaço na veiculação.</p></article>`);
+  cards.push(`<article class="esq-card"><span class="barra-neon"></span><span class="n">conteúdos no ar</span><span class="m">${nConteudos} conteúdos</span><p class="esq-p">${[meta ? meta.anuncios.length + ' no Meta' : '', videos.length ? videos.length + ' vídeos no YouTube' : '', nTk ? nTk + (nTk > 1 ? ' vídeos' : ' vídeo') + ' no TikTok' : ''].filter(Boolean).join(', ')}. Alguns conteúdos aparecem em mais de uma rede. Os que têm melhor resposta ganham mais espaço na veiculação.</p></article>`);
   cards.push(`<article class="esq-card"><span class="barra-neon azul"></span><span class="n">presença regional</span><span class="m">5 regiões</span><p class="esq-p">Norte, Nordeste, Centro-Oeste, Sudeste e Sul com entrega no Meta Ads e no Google Ads.</p></article>`);
   S.push(`
 <section class="esq-sec esq-escuro grao bio-diag" id="diagnostico">
@@ -589,7 +590,7 @@ function pintaMapa() {
   const totK = k => REG.reduce((s, rr) => s + ((porRegiao[rr][k] || {}).impressoes || 0), 0);
   $('#bio-matriz').innerHTML = `<thead><tr><th>região</th>${ks.map(k => `<th class="n">${PLAT[k].replace(' Ads', '')}</th>`).join('')}<th class="n">total</th></tr></thead>
     <tbody>${ord.map(x => `<tr${x.r === est.r ? ' class="on"' : ''}><td>${x.r}</td>${ks.map(k => `<td class="n">${compacto((porRegiao[x.r][k] || {}).impressoes || 0)}</td>`).join('')}<td class="n"><b>${compacto(valorReg(x.r, 'impressoes', 'todas'))}</b></td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>Total</td>${ks.map(k => `<td class="n">${compacto(totK(k))}</td>`).join('')}<td class="n">${compacto(T.impressoes)}</td></tr></tfoot>`;
+    <tfoot><tr><td>Total</td>${ks.map(k => `<td class="n">${compacto(totK(k))}</td>`).join('')}<td class="n">${compactoT(T.impressoes)}</td></tr></tfoot>`;
 }
 (() => {
   const box = $('#bio-mapa'); if (!box) return;
